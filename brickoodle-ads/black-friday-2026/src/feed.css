@@ -1,0 +1,6 @@
+/* shared by the still ads */
+#stage { width: 1080px; height: 1350px; }
+.center { left: 0; width: 1080px; text-align: center; }
+.cut { position: absolute; overflow: hidden; }          /* one letter cut out of a word sprite */
+.cut img { position: absolute; max-width: none; }
+.offerline { font-family: "Archivo Black", sans-serif; text-transform: uppercase; }

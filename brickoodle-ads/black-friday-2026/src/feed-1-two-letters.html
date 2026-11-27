@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Brick Friday: two letters</title>
+<link rel="stylesheet" href="common.css"><link rel="stylesheet" href="feed.css">
+<style>
+  #glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(255,255,255,.6), rgba(255,255,255,0) 60%); }
+  #head { top: 74px; font-size: 118px; }
+  #sub { top: 322px; font-size: 56px; color: var(--red); transform: rotate(-2deg); }
+  #cta { top: 1112px; font-size: 36px; line-height: 1.22; }
+  #offer { top: 1058px; font-size: 40px; color: var(--red); }
+  #pill { top: 1208px; }
+  #pill .pill { background: var(--ink); color: #fff; font-size: 50px; padding: 16px 46px 20px; }
+  #dis { top: 1312px; font-size: 15px; }
+</style></head>
+<body><div id="stage">
+  <div id="glow"></div>
+  <div id="head" class="abs center h">We fixed<br>Black Friday.</div>
+  <div id="sub" class="abs center marker">(it only took two letters)</div>
+  <div id="lock"></div>
+  <div id="tossed"></div>
+  <div id="offer" class="abs center offerline offer"></div>
+  <div id="cta" class="abs center">Turn any idea or photo<br>into a brick build.</div>
+  <div id="pill" class="abs center"><span class="pill">brickoodle.com</span></div>
+  <div id="dis" class="abs center disclaimer">Brickoodle is not affiliated with or endorsed by the LEGO Group.</div>
+</div>
+<script src="../build/sprites/manifest.js"></script><script src="config.js"></script><script src="lockup.js"></script>
+<script>
+const S = window.SPRITES;
+const L = makeLockup(document.getElementById("lock"),
+  ["base1", "w1k_0", "w1c_1", "w1c_2", "w1k_3", "w1k_4"],
+  ["base2", "w2k_0", "w2k_1", "w2k_2", "w2k_3", "w2k_4", "w2k_5"]);
+L.place(930, 540, 742);
+
+// the two letters we took out, tossed into the bottom corners
+function cut(name, height, left, top, rot) {
+  const [x0, y0, x1, y1] = S.box[name], k = height / (y1 - y0);
+  const d = document.createElement("div");
+  d.className = "cut";
+  Object.assign(d.style, { width: (x1 - x0) * k + "px", height: height + "px", left: left + "px", top: top + "px",
+                           transform: `rotate(${rot}deg)` });
+  const im = sprite(name);
+  im.className = "";
+  Object.assign(im.style, { width: S.w * k + "px", left: -x0 * k + "px", top: -y0 * k + "px" });
+  d.appendChild(im);
+  document.getElementById("tossed").appendChild(d);
+  return im;
+}
+const a = cut("w1k_1", 250, 14, 1070, -24), b = cut("w1k_2", 250, 930, 1088, 21);
+applyOffer();
+window.ready = Promise.all([L.ready(), a.decode(), b.decode(), document.fonts.ready]);
+</script></body></html>

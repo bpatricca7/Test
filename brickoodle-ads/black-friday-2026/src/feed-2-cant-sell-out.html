@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Brick Friday: can't sell out</title>
+<link rel="stylesheet" href="common.css"><link rel="stylesheet" href="feed.css">
+<style>
+  #stage { background: #0D0D0F; color: #fff; }
+  #glow { position: absolute; left: 350px; top: 180px; width: 800px; height: 860px;
+          background: radial-gradient(ellipse at 50% 50%, rgba(255,210,31,.20), rgba(255,210,31,0) 62%); }
+  #head { left: 64px; top: 70px; font-size: 90px; }
+  #head b { color: var(--yellow); font-weight: 400; }
+  #q { position: absolute; left: 418px; top: 176px; width: 670px; }
+  #tag { position: absolute; left: 64px; top: 330px; width: 400px; background: #fff; color: var(--ink); border-radius: 14px;
+         transform: rotate(-4deg); box-shadow: 0 24px 60px rgba(0,0,0,.6); overflow: hidden; }
+  #tag .top { background: var(--yellow); font-family: "Archivo Black"; font-size: 26px; letter-spacing: .08em; padding: 14px 24px; }
+  #tag .row { display: flex; justify-content: space-between; align-items: baseline; padding: 13px 24px; border-bottom: 2px dashed #d9d9d9; }
+  #tag .row:last-child { border-bottom: 0; }
+  #tag .k { font-size: 19px; font-weight: 800; letter-spacing: .1em; color: #777; }
+  #tag .v { font-family: "Archivo Black"; font-size: 30px; }
+  #why { left: 64px; top: 912px; font-size: 54px; line-height: 1.05; color: var(--yellow); transform: rotate(-3deg); transform-origin: left top; }
+  #cta { left: 64px; top: 1068px; font-size: 34px; line-height: 1.25; }
+  #offer { left: 574px; right: 40px; top: 1183px; font-size: 30px; line-height: 1.15; color: var(--yellow); }
+  #pill { left: 64px; top: 1176px; background: var(--yellow); color: var(--ink); font-size: 48px; padding: 16px 40px 20px; }
+  #dis { left: 64px; top: 1298px; font-size: 15px; }
+</style></head>
+<body><div id="stage">
+  <div id="glow"></div>
+  <div id="head" class="abs h">The one set that<br><b>can’t sell out.</b></div>
+  <img id="q" src="../build/sprites/question.png">
+  <div id="tag">
+    <div class="top">BRICK FRIDAY</div>
+    <div class="row"><span class="k">SET NO.</span><span class="v">000001</span></div>
+    <div class="row"><span class="k">EDITION</span><span class="v">1 OF 1</span></div>
+    <div class="row"><span class="k">DESIGNED BY</span><span class="v">YOU</span></div>
+    <div class="row"><span class="k">IN STORES</span><span class="v">NEVER</span></div>
+  </div>
+  <div id="why" class="abs marker">because you haven’t<br>invented it yet.</div>
+  <div id="offer" class="abs offerline offer"></div>
+  <div id="cta" class="abs">Describe it or upload a photo.<br>Brickoodle turns it into a brick build.</div>
+  <div id="pill" class="abs pill">brickoodle.com</div>
+  <div id="dis" class="abs disclaimer">Brickoodle is not affiliated with or endorsed by the LEGO Group.</div>
+</div>
+<script src="config.js"></script><script src="lockup.js"></script>
+<script>
+applyOffer();
+window.ready = Promise.all([document.getElementById("q").decode(), document.fonts.ready]);
+</script></body></html>

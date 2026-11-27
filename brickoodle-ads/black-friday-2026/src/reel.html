@@ -1,0 +1,242 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Brick Friday reel</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  #stage { width: 1080px; height: 1920px; }
+  #bg { position: absolute; inset: 0; background: var(--cream); }
+  #grain { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, rgba(255,255,255,.55), rgba(255,255,255,0) 62%); }
+  .t { position: absolute; left: 0; width: 1080px; text-align: center; will-change: transform, opacity; }
+
+  #hook { top: 262px; font-size: 92px; }
+  #hook .hl { background: var(--yellow); padding: 0 .14em .02em; display: inline-block; transform: rotate(-1.5deg); }
+  #fixed { top: 286px; font-size: 150px; }
+
+  #dont { top: 800px; font-size: 132px; color: #fff; }
+  #dont span { display: block; }
+  #invent { top: 1240px; font-size: 124px; color: var(--yellow); }
+
+  #prompt { top: 790px; }
+  #plabel { font-weight: 800; font-size: 36px; letter-spacing: .12em; color: var(--yellow); }
+  #pbox { position: relative; margin: 34px auto 0; width: 940px; height: 150px; border-radius: 40px; background: #fff;
+          text-align: left; padding: 0 150px 0 48px; line-height: 150px; font-size: 50px; font-weight: 600; color: var(--ink);
+          white-space: nowrap; overflow: hidden; }
+  #caret { display: inline-block; width: 5px; height: 60px; background: var(--ink); vertical-align: -10px; margin-left: 4px; }
+  #send { position: absolute; right: 22px; top: 22px; width: 106px; height: 106px; border-radius: 50%; background: var(--yellow);
+          font-family: "Archivo Black"; font-size: 58px; line-height: 104px; text-align: center; color: var(--ink); }
+  #presult { margin-top: 70px; font-size: 80px; color: #fff; line-height: 1.06; }
+  #presult b { color: var(--yellow); font-weight: 400; }
+
+  #happy { top: 268px; font-size: 118px; color: #fff; letter-spacing: .06em; }
+  #end { top: 1100px; color: #fff; }
+  #esub { font-size: 40px; line-height: 1.25; }
+  #eoffer { margin-top: 26px; font-size: 44px; color: var(--yellow); font-family: "Archivo Black"; text-transform: uppercase; }
+  #epill { margin-top: 38px; background: var(--yellow); color: var(--ink); font-size: 70px; padding: 26px 64px 30px; }
+  #edis { margin-top: 44px; font-size: 22px; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="grain"></div>
+
+  <div id="hook" class="t h">Black Friday is<br><span class="hl">2 letters</span> away<br>from being fun.</div>
+  <div id="fixed" class="t h">There.<br>Fixed it.</div>
+
+  <div id="lock"></div>
+
+  <div id="dont" class="t h"><span>Don’t buy</span><span>a set</span><span>today.</span></div>
+  <div id="invent" class="t h">Invent one.</div>
+
+  <div id="prompt" class="t">
+    <div id="plabel">DESCRIBE IT. OR UPLOAD A PHOTO.</div>
+    <div id="pbox"><span id="ptext"></span><span id="caret"></span><div id="send">→</div></div>
+    <div id="presult" class="h">Brickoodle<br>turns it into<br><b>a real brick build.</b></div>
+  </div>
+
+  <div id="happy" class="t h">Happy</div>
+  <div id="end" class="t">
+    <div id="esub">Turn any idea or photo<br>into a brick build.</div>
+    <div id="eoffer" class="offer"></div>
+    <div id="epill" class="pill">brickoodle.com</div>
+    <div id="edis" class="disclaimer">Brickoodle is not affiliated with or endorsed by the LEGO Group.</div>
+  </div>
+  <div id="flash"></div>
+</div>
+
+<script src="../build/sprites/manifest.js"></script>
+<script src="config.js"></script>
+<script src="lockup.js"></script>
+<script>
+const S = window.SPRITES;
+const DUR = 14.3, FPS = 30;
+
+// ---- timeline (seconds) ---------------------------------------------------
+const T = {
+  wiggle: 1.40, dropL: 1.72, dropA: 1.82,
+  build: 2.25, tick: 0.095,                 // R and I go up, one brick per tick
+  fixed: 4.02,
+  pops: 5.00, popGap: 0.09,                 // letters turn to colour, one by one
+  night: 5.80,                              // the background goes black
+  shrink: 6.00, dont: 6.30, invent: 7.30, textOut: 8.08,
+  prompt: 8.30, result: 9.30, promptOut: 11.66,
+  grow: 11.80, end: 12.30,
+};
+const NR = S.build_r, NI = S.build_i;       // bricks in R and in I
+T.built = T.build + (NR - 1) * T.tick;
+const POP_ORDER = ["w1_0", "w1_3", "w1_4", "w2_0", "w2_1", "w2_2", "w2_3", "w2_4", "w2_5"];
+const TYPED = [
+  { s: "my dog, as a brick set", t0: 8.48, t1: 9.16, out: 9.56 },
+  { s: "the house we grew up in", t0: 9.62, t1: 10.28, out: 10.62 },
+  { s: "grandpa’s ’72 pickup", t0: 10.68, t1: 11.20, out: 99 },
+];
+
+// sound cues, read by audio.py
+const EVENTS = [];
+EVENTS.push({ t: T.wiggle, type: "rattle" }, { t: T.dropL, type: "pop", p: 0 }, { t: T.dropA, type: "pop", p: 1 });
+EVENTS.push({ t: T.dropL + 0.55, type: "thud" }, { t: T.dropA + 0.55, type: "thud" });
+for (let k = 0; k < NR; k++) EVENTS.push({ t: T.build + k * T.tick, type: "click", p: k / (NR - 1) });
+EVENTS.push({ t: T.fixed, type: "ding" });
+POP_ORDER.forEach((_, i) => EVENTS.push({ t: T.pops + i * T.popGap, type: "pop2", p: i / (POP_ORDER.length - 1) }));
+EVENTS.push({ t: T.night, type: "boom" });
+[0, 0.12, 0.24].forEach((d) => EVENTS.push({ t: T.dont + d, type: "whoosh" }));
+EVENTS.push({ t: T.invent, type: "ding2" });
+for (const ty of TYPED) for (let i = 0; i < ty.s.length; i++)
+  if (ty.s[i] !== " ") EVENTS.push({ t: ty.t0 + (ty.t1 - ty.t0) * i / ty.s.length, type: "key" });
+EVENTS.push({ t: T.result, type: "ding2" }, { t: T.grow, type: "whoosh" }, { t: T.end, type: "chord" });
+window.EVENTS = EVENTS; window.DUR = DUR; window.FPS = FPS;
+
+// ---- scene ------------------------------------------------------------------
+const names1 = [...LOCK.W1];
+for (let k = 1; k <= NR; k++) names1.push("build_r" + String(k).padStart(2, "0"));
+for (let k = 1; k <= NI; k++) names1.push("build_i" + String(k).padStart(2, "0"));
+const L = makeLockup(document.getElementById("lock"), names1, LOCK.W2);
+const $ = (id) => document.getElementById(id);
+const stage = $("stage");
+applyOffer();
+
+// falling letters pivot on the middle of their feet
+for (const n of ["w1k_1", "w1k_2"]) {
+  const [x0, , x1, y1] = S.box[n];
+  L.img[n].style.transformOrigin = `${(x0 + x1) / 2 / S.w * 100}% ${y1 / S.h * 100}%`;
+}
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => { u = clamp(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const outBack = (u) => { u = clamp(u); const c = 1.9; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const ramp = (t, a, d) => clamp((t - a) / d);            // 0 -> 1 over d seconds from a
+
+function setText(el, opacity, dy = 0, scale = 1) {
+  el.style.opacity = opacity;
+  el.style.transform = `translateY(${dy}px) scale(${scale})`;
+  el.style.visibility = opacity <= 0.001 ? "hidden" : "visible";
+}
+
+function renderFrame(t) {
+  // ---- background ----
+  const night = t >= T.night;
+  $("bg").style.background = night ? "#0D0D0F" : "#F5EEDF";
+  $("grain").style.opacity = night ? 0 : 1;
+  stage.classList.toggle("dark", night);
+  $("flash").style.opacity = night ? 0.85 * (1 - ramp(t, T.night, 0.22)) : 0;
+
+  // ---- which sprites show ----
+  const show = ["base1", "base2"];
+  const popped = (key) => t >= T.pops + POP_ORDER.indexOf(key) * T.popGap;
+  for (const i of [0, 3, 4]) show.push((popped("w1_" + i) ? "w1c_" : "w1k_") + i);
+  for (let i = 0; i < 6; i++) show.push((popped("w2_" + i) ? "w2c_" : "w2k_") + i);
+  if (t < T.dropL + 1.2) show.push("w1k_1");
+  if (t < T.dropA + 1.2) show.push("w1k_2");
+  if (t >= T.build) {
+    const k = Math.floor((t - T.build) / T.tick + 1e-6) + 1;
+    show.push(k >= NR ? "w1c_1" : "build_r" + String(k).padStart(2, "0"));
+    show.push(k >= NI ? "w1c_2" : "build_i" + String(k).padStart(2, "0"));
+  }
+  L.show(show);
+
+  // ---- lockup size and position ----
+  let vis = 950 * lerp(1.0, 1.035, clamp(t / 5.8)), cx = 532, cy = 1010;
+  if (t >= T.fixed) {                                    // a little bounce when BRICK lands
+    const d = t - T.fixed;
+    vis *= 1 + 0.075 * Math.exp(-7 * d) * Math.cos(20 * d);
+  }
+  if (t >= T.night) vis *= 1 + 0.05 * Math.exp(-9 * (t - T.night));
+  if (t >= T.shrink) {
+    const u = ease(ramp(t, T.shrink, 0.5));
+    vis = lerp(vis, 680, u); cx = lerp(cx, 540, u); cy = lerp(cy, 490, u);
+  }
+  if (t >= T.grow) {
+    const u = ease(ramp(t, T.grow, 0.5));
+    vis = lerp(680, 930, u); cx = 540; cy = lerp(490, 742, u);
+  }
+  const lw = L.place(vis, cx, cy), k = lw / 1213;
+
+  // ---- letters that move ----
+  for (const [n, t0, dir] of [["w1k_1", T.dropL, -1], ["w1k_2", T.dropA, 1]]) {
+    const im = L.img[n];
+    let rot = 0, dx = 0, dy = 0;
+    if (t >= T.wiggle && t < t0) rot = 3.2 * Math.sin((t - T.wiggle) * 2 * Math.PI * 9) * clamp((t - T.wiggle) / 0.12);
+    if (t >= t0) {
+      const d = t - t0;
+      dy = (-760 * d + 0.5 * 5600 * d * d) * k;
+      dx = dir * 210 * d * k;
+      rot = dir * (14 + 250 * d) * clamp(d / 0.05);
+    }
+    im.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
+    im.style.zIndex = t >= t0 ? 5 : 0;
+  }
+  for (const key of POP_ORDER) {                         // a hop as each letter turns to colour
+    const d = t - (T.pops + POP_ORDER.indexOf(key) * T.popGap);
+    const [w, i] = key.split("_");
+    const hop = d >= 0 && d < 0.18 ? -26 * k * Math.sin(Math.PI * d / 0.18) : 0;
+    L.img[`${w}c_${i}`].style.transform = `translateY(${hop}px)`;
+  }
+
+  // ---- words on screen ----
+  setText($("hook"), 1 - ramp(t, T.fixed - 0.16, 0.12), -40 * ramp(t, T.fixed - 0.16, 0.12));
+  {
+    const a = ramp(t, T.fixed, 0.16), out = ramp(t, T.night - 0.14, 0.12);
+    setText($("fixed"), a * (1 - out), 0, 0.7 + 0.3 * outBack(a));
+  }
+  {
+    const out = ramp(t, T.textOut, 0.18);
+    const spans = $("dont").children;
+    $("dont").style.visibility = t >= T.dont && out < 1 ? "visible" : "hidden";
+    for (let i = 0; i < spans.length; i++) {
+      const a = ramp(t, T.dont + i * 0.12, 0.2);
+      spans[i].style.opacity = a * (1 - out);
+      spans[i].style.transform = `translateY(${(1 - outBack(a)) * 70 - out * 50}px)`;
+    }
+    const a = ramp(t, T.invent, 0.18);
+    setText($("invent"), a * (1 - out), -out * 50, 0.6 + 0.4 * outBack(a));
+  }
+  {
+    const a = ramp(t, T.prompt, 0.25), out = ramp(t, T.promptOut, 0.16);
+    setText($("prompt"), a * (1 - out), (1 - ease(a)) * 90 - out * 40);
+    let text = "";
+    for (const ty of TYPED) if (t >= ty.t0 && t < ty.out) text = ty.s.slice(0, Math.ceil(ty.s.length * clamp((t - ty.t0) / (ty.t1 - ty.t0))));
+    $("ptext").textContent = text;
+    $("caret").style.opacity = Math.floor(t * 3.2) % 2 ? 0.15 : 1;
+    const r = ramp(t, T.result, 0.22);
+    $("presult").style.opacity = r;
+    $("presult").style.transform = `translateY(${(1 - outBack(r)) * 40}px)`;
+    const sent = TYPED.some((ty) => t >= ty.t1 + 0.05 && t < ty.t1 + 0.2);
+    $("send").style.transform = `scale(${sent ? 0.86 : 1})`;
+  }
+  {
+    const a = ramp(t, T.end, 0.25);
+    setText($("happy"), ramp(t, T.end - 0.1, 0.2), (1 - outBack(ramp(t, T.end - 0.1, 0.2))) * -60);
+    setText($("end"), a, (1 - ease(a)) * 70);
+    const p = ramp(t, T.end + 0.25, 0.3);
+    $("epill").style.transform = `scale(${0.8 + 0.2 * outBack(p) + 0.025 * Math.sin(Math.max(0, t - T.end - 0.6) * 7)})`;
+  }
+}
+window.renderFrame = renderFrame;
+window.ready = Promise.all([L.ready(), document.fonts.ready]).then(() => renderFrame(0));
+</script>
+</body>
+</html>

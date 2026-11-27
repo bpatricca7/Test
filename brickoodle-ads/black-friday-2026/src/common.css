@@ -1,0 +1,31 @@
+@font-face { font-family: "Archivo Black"; src: url("../assets/fonts/archivo-black-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Marker"; src: url("../assets/fonts/permanent-marker-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 600; src: url("../assets/fonts/montserrat-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 800; src: url("../assets/fonts/montserrat-latin-800-normal.woff2") format("woff2"); }
+
+:root {
+  --cream: #F5EEDF;
+  --ink: #0D0D0F;
+  --yellow: #FFD21F;
+  --red: #E3262B;
+  --grey: #8B8B8B;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #000; }
+body { font-family: "Montserrat", sans-serif; font-weight: 600; color: var(--ink); -webkit-font-smoothing: antialiased; }
+#stage { position: relative; overflow: hidden; background: var(--cream); }
+.h { font-family: "Archivo Black", sans-serif; text-transform: uppercase; line-height: 1.0; letter-spacing: -0.01em; }
+.marker { font-family: "Marker", cursive; }
+.abs { position: absolute; }
+
+/* the brick lockup: two word canvases (2400 x 900 sprites) stacked */
+.lockup { position: absolute; width: var(--lw); height: calc(var(--lw) * 0.6417); }
+.word { position: absolute; left: 0; width: 100%; height: calc(var(--lw) * 0.375); }
+.word.w2 { top: calc(var(--lw) * 0.2667); }
+.sp { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.shadow { position: absolute; left: 12%; right: 12%; top: 79%; height: 13%;
+  background: radial-gradient(ellipse at center, rgba(40, 25, 0, .30), rgba(40, 25, 0, 0) 68%); }
+.dark .shadow { display: none; }
+
+.pill { display: inline-block; border-radius: 999px; font-family: "Archivo Black", sans-serif; letter-spacing: 0; white-space: nowrap; }
+.disclaimer { font-size: 17px; font-weight: 600; color: var(--grey); letter-spacing: .01em; }

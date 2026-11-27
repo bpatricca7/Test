@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Brick Friday: the receipt</title>
+<link rel="stylesheet" href="common.css"><link rel="stylesheet" href="feed.css">
+<style>
+  #stage { background: var(--yellow); }
+  #head { top: 58px; font-size: 112px; }
+  #wrap { position: absolute; left: 190px; top: 296px; width: 700px; transform: rotate(-2.2deg);
+          filter: drop-shadow(0 26px 34px rgba(60, 40, 0, .38)); }
+  #paper { background: #fffdf8; padding: 34px 40px 62px; font-family: "JetBrains Mono", monospace; font-weight: 500;
+           font-size: 25px; line-height: 38px; color: #1b1b1b;
+           -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 27px 100%;
+                   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 27px 100%; }
+  .c { text-align: center; }
+  .big { font-family: "Archivo Black"; font-size: 40px; line-height: 46px; letter-spacing: .04em; }
+  .row { display: flex; justify-content: space-between; white-space: pre; }
+  .rule { border-top: 3px dashed #1b1b1b; margin: 11px 0; }
+  .dim { color: #6d6d6d; }
+  .hot { background: #FFE14A; margin: 0 -14px; padding: 5px 14px; font-weight: 800; }
+  #bars { display: flex; justify-content: center; align-items: stretch; height: 58px; margin-top: 14px; }
+  #bars i { display: block; background: #1b1b1b; }
+  #cta { top: 1118px; font-size: 34px; }
+  #foot { top: 1186px; }
+  #foot .pill { background: var(--ink); color: var(--yellow); font-size: 50px; padding: 16px 46px 20px; }
+  #offer { top: 1066px; font-size: 38px; }
+  #dis { top: 1306px; font-size: 15px; color: #5b4a00; }
+</style></head>
+<body><div id="stage">
+  <div id="head" class="abs center h">Read the<br>last line.</div>
+  <div id="wrap"><div id="paper">
+    <div class="c big">BLACK FRIDAY</div>
+    <div class="c dim">FRI 11/27  6:02 AM  REG 04</div>
+    <div class="rule"></div>
+    <div class="row"><span>1 TV, BIGGER THAN LAST TV</span><span>399.00</span></div>
+    <div class="row"><span>1 AIR FRYER (OUR THIRD)</span><span>59.99</span></div>
+    <div class="row"><span>3 PANIC SOCKS</span><span>12.00</span></div>
+    <div class="row"><span>1 CANDLE, "CABIN"</span><span>24.00</span></div>
+    <div class="row"><span>1 MYSTERY CABLE</span><span>9.99</span></div>
+    <div class="rule"></div>
+    <div class="row dim"><span>FORGOTTEN BY JANUARY</span><span>504.98</span></div>
+    <div class="rule"></div>
+    <div class="row hot"><span>1 YOUR DOG, IN BRICKS</span><span>1 OF 1</span></div>
+    <div class="row hot"><span>  KEPT FOREVER</span><span></span></div>
+    <div class="rule"></div>
+    <div class="c">** HAPPY BRICK FRIDAY **</div>
+    <div id="bars"></div>
+    <div class="c dim">brickoodle.com</div>
+  </div></div>
+  <div id="offer" class="abs center offerline offer"></div>
+  <div id="cta" class="abs center">Turn any idea or photo into a brick build.</div>
+  <div id="foot" class="abs center"><span class="pill">brickoodle.com</span></div>
+  <div id="dis" class="abs center disclaimer">Brickoodle is not affiliated with or endorsed by the LEGO Group.</div>
+</div>
+<script src="config.js"></script><script src="lockup.js"></script>
+<script>
+// a barcode from a fixed seed, so every render matches
+let seed = 20261127;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const bars = document.getElementById("bars");
+for (let i = 0; i < 46; i++) {
+  const b = document.createElement("i");
+  b.style.width = (2 + Math.floor(rnd() * 3) * 2) + "px";
+  b.style.marginRight = (2 + Math.floor(rnd() * 3) * 2) + "px";
+  bars.appendChild(b);
+}
+applyOffer();
+window.ready = document.fonts.ready;
+</script></body></html>

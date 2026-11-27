@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Brick Friday story</title>
+<link rel="stylesheet" href="common.css"><link rel="stylesheet" href="feed.css">
+<style>
+  #stage { height: 1920px; }
+  #glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.6), rgba(255,255,255,0) 60%); }
+  #head { top: 268px; font-size: 92px; }
+  #head .hl { background: var(--yellow); padding: 0 .14em .02em; display: inline-block; transform: rotate(-1.5deg); }
+  #sub { top: 1330px; font-size: 64px; color: var(--red); transform: rotate(-2deg); }
+  #offer { top: 1440px; font-size: 42px; color: var(--red); }
+  #pill { top: 1452px; }
+  #pill .pill { background: var(--ink); color: #fff; font-size: 54px; padding: 18px 50px 22px; }
+</style></head>
+<body><div id="stage">
+  <div id="glow"></div>
+  <div id="head" class="abs center h">Black Friday is<br><span class="hl">2 letters</span> away<br>from being fun.</div>
+  <div id="lock"></div>
+  <div id="sub" class="abs center marker">there. fixed it.</div>
+  <div id="pill" class="abs center"><span class="pill">brickoodle.com</span></div>
+</div>
+<script src="../build/sprites/manifest.js"></script><script src="config.js"></script><script src="lockup.js"></script>
+<script>
+const L = makeLockup(document.getElementById("lock"),
+  ["base1", "w1k_0", "w1c_1", "w1c_2", "w1k_3", "w1k_4"],
+  ["base2", "w2k_0", "w2k_1", "w2k_2", "w2k_3", "w2k_4", "w2k_5"]);
+L.place(950, 532, 950);
+window.ready = Promise.all([L.ready(), document.fonts.ready]);
+</script></body></html>
