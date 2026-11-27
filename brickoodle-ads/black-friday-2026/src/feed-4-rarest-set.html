@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Brick Friday: the rarest set</title>
+<link rel="stylesheet" href="common.css"><link rel="stylesheet" href="feed.css">
+<style>
+  @font-face { font-family: "Playfair"; font-weight: 700; src: url("../assets/fonts/playfair-display-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Playfair"; font-weight: 700; font-style: italic; src: url("../assets/fonts/playfair-display-latin-700-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Playfair"; font-weight: 900; font-style: italic; src: url("../assets/fonts/playfair-display-latin-900-italic.woff2") format("woff2"); }
+  #stage { background: #0C0C10; color: #fff; }
+  #wall { position: absolute; inset: 0; background: linear-gradient(#17171d 0%, #121217 70%, #0a0a0d 70.1%, #0d0d11 100%); }
+  #wash { position: absolute; left: -60px; top: 150px; width: 1200px; height: 900px; opacity: .2;
+          background: radial-gradient(ellipse at 50% 50%, rgba(255, 236, 200, 1), rgba(255, 236, 200, 0) 62%); }
+  #cone { position: absolute; left: 0; top: 0; width: 1080px; height: 960px; filter: blur(14px); opacity: .12;
+          clip-path: polygon(46% 0, 54% 0, 96% 100%, 4% 100%); background: linear-gradient(rgba(255, 240, 210, .9), rgba(255, 240, 210, .12)); }
+  #pool { position: absolute; left: 40px; top: 870px; width: 1000px; height: 170px; opacity: .55;
+          background: radial-gradient(ellipse at 50% 50%, rgba(255, 236, 200, .55), rgba(255, 236, 200, 0) 66%); }
+  #head { top: 58px; font-family: "Playfair", serif; font-weight: 700; font-size: 74px; line-height: 1.08; padding: 0 60px; text-wrap: balance; }
+  #head i { font-weight: 900; color: var(--yellow); }
+  #exhibit { position: absolute; width: 920px; height: 782px; left: 79px; top: 236px; }
+  #exhibit img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #label { position: absolute; left: 64px; top: 986px; width: 520px; background: #f6f3ec; color: #18181b; border-radius: 6px;
+           padding: 20px 28px 22px; box-shadow: 0 14px 40px rgba(0, 0, 0, .55); }
+  #label .ti { font-family: "Playfair", serif; font-weight: 700; font-style: italic; font-size: 44px; line-height: 1.1; }
+  #label .me { margin-top: 8px; font-size: 25px; font-weight: 600; color: #55555c; line-height: 1.3; }
+  #label .me b { color: #18181b; font-weight: 800; }
+  #cta { left: 64px; top: 1206px; font-size: 32px; line-height: 1.25; }
+  #offer { left: 620px; right: 40px; top: 1000px; font-size: 34px; line-height: 1.15; color: var(--yellow); }
+  #pill { right: 64px; top: 1198px; background: var(--yellow); color: var(--ink); font-size: 46px; padding: 16px 38px 20px; }
+  #dis { left: 64px; top: 1306px; font-size: 15px; }
+</style></head>
+<body><div id="stage">
+  <div id="wall"></div><div id="wash"></div><div id="cone"></div><div id="pool"></div>
+  <div id="head" class="abs center">The <i>rarest</i> brick set in the world is a dog named <i>Biscuit.</i></div>
+  <div id="exhibit"><img id="p" src="../build/sprites2/plinth.png"><img id="d" src="../build/sprites2/dog.png"></div>
+  <div id="label"><div class="ti">Biscuit, 2026</div>
+    <div class="me">Bricks. <b>Edition 1 of 1.</b><br>Designed by <b>his human</b>.</div></div>
+  <div id="offer" class="abs offerline offer"></div>
+  <div id="cta" class="abs">Describe it or upload a photo.<br>Make your 1 of 1.</div>
+  <div id="pill" class="abs pill">brickoodle.com</div>
+  <div id="dis" class="abs disclaimer">Brickoodle is not affiliated with or endorsed by the LEGO Group.</div>
+</div>
+<script src="config.js"></script><script src="lockup.js"></script>
+<script>
+applyOffer();
+window.ready = Promise.all([document.getElementById("p").decode(), document.getElementById("d").decode(), document.fonts.ready]);
+</script></body></html>

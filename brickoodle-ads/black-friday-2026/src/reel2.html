@@ -1,0 +1,295 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Brick Friday reel 2: the rarest set in the world</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  @font-face { font-family: "Playfair"; font-weight: 700; src: url("../assets/fonts/playfair-display-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Playfair"; font-weight: 700; font-style: italic; src: url("../assets/fonts/playfair-display-latin-700-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Playfair"; font-weight: 900; font-style: italic; src: url("../assets/fonts/playfair-display-latin-900-italic.woff2") format("woff2"); }
+
+  #stage { width: 1080px; height: 1920px; background: #0C0C10; color: #fff; }
+  #wall { position: absolute; inset: 0; background: linear-gradient(#17171d 0%, #121217 62%, #0a0a0d 62.1%, #0d0d11 100%); }
+  #wash { position: absolute; left: -60px; top: 330px; width: 1200px; height: 1000px;
+          background: radial-gradient(ellipse at 50% 50%, rgba(255, 236, 200, 1), rgba(255, 236, 200, 0) 62%); }
+  #cone { position: absolute; left: 0; top: 0; width: 1080px; height: 1300px; filter: blur(14px);
+          clip-path: polygon(46% 0, 54% 0, 96% 100%, 4% 100%);
+          background: linear-gradient(rgba(255, 240, 210, .9), rgba(255, 240, 210, .12)); }
+  #pool { position: absolute; left: 40px; top: 1150px; width: 1000px; height: 190px;
+          background: radial-gradient(ellipse at 50% 50%, rgba(255, 236, 200, .55), rgba(255, 236, 200, 0) 66%); }
+
+  #exhibit { position: absolute; width: 1106px; height: 940px; left: -14px; top: 400px; transform-origin: 50% 92%; }
+  #exhibit img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; }
+  #models { position: absolute; inset: 0; transform-origin: 50% 70%; }
+
+  .t { position: absolute; left: 0; width: 1080px; text-align: center; }
+  #cap { top: 236px; font-family: "Playfair", serif; font-weight: 700; font-size: 72px; line-height: 1.12; padding: 0 70px; text-wrap: balance; }
+  #cap i { font-weight: 900; color: var(--yellow); }
+  #cap.big { font-size: 132px; top: 250px; }
+
+  #label { position: absolute; left: 210px; top: 1306px; width: 660px; background: #f6f3ec; color: #18181b; border-radius: 6px;
+           padding: 22px 30px 24px; text-align: left; box-shadow: 0 14px 40px rgba(0, 0, 0, .55); transform-origin: 50% 0; }
+  #label .ti { font-family: "Playfair", serif; font-weight: 700; font-style: italic; font-size: 48px; line-height: 1.1; }
+  #label .me { margin-top: 8px; font-size: 28px; font-weight: 600; color: #55555c; line-height: 1.3; }
+  #label .me b { color: #18181b; font-weight: 800; }
+
+  #prompt { top: 452px; }
+  #pbox { position: relative; margin: 0 auto; width: 860px; height: 124px; border-radius: 34px; background: #fff; text-align: left;
+          padding: 0 40px; line-height: 124px; font-size: 46px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  #caret { display: inline-block; width: 4px; height: 54px; background: var(--ink); vertical-align: -9px; margin-left: 4px; }
+  #chip { position: absolute; right: 22px; top: 22px; height: 80px; line-height: 80px; padding: 0 24px; border-radius: 22px;
+          background: #EEE9DD; font-size: 30px; font-weight: 800; color: #3b3b42; transform-origin: 50% 50%; }
+
+  #shelf { position: absolute; left: 90px; top: 480px; width: 900px; display: grid; grid-template-columns: repeat(4, 210px); gap: 20px; }
+  .box { position: relative; height: 246px; border-radius: 10px; background: linear-gradient(#5a5c66, #44464f); overflow: hidden; }
+  .box::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 54px; background: #34363d; }
+  .box .nm { position: absolute; left: 16px; top: 13px; font-family: "Archivo Black"; font-size: 22px; color: #8d909b; letter-spacing: .08em; }
+  .box .br { position: absolute; left: 45px; top: 112px; width: 120px; height: 62px; background: #7c7f8a; border-radius: 5px; }
+  .box .br::before { content: ""; position: absolute; left: 10px; top: -14px; width: 100px; height: 14px;
+                     background: repeating-linear-gradient(90deg, #7c7f8a 0 20px, transparent 20px 27px); }
+  .box .pc { position: absolute; left: 16px; bottom: 12px; font-size: 17px; font-weight: 800; color: #8d909b; letter-spacing: .06em; }
+  .box .so { position: absolute; left: 6px; top: 96px; width: 198px; text-align: center; font-family: "Archivo Black"; font-size: 34px;
+             color: #ff4a4f; border: 5px solid #ff4a4f; border-radius: 8px; padding: 4px 0 6px; background: rgba(12, 12, 16, .55); }
+
+  #end { position: absolute; inset: 0; background: #0D0D0F; }
+  #etop { top: 236px; font-family: "Playfair", serif; font-weight: 700; font-size: 100px; line-height: 1.05; }
+  #etop i { font-weight: 900; color: var(--yellow); }
+  #ebot { top: 1142px; }
+  #esub { font-size: 40px; line-height: 1.25; }
+  #eoffer { margin-top: 24px; font-size: 44px; color: var(--yellow); font-family: "Archivo Black"; text-transform: uppercase; }
+  #epill { margin-top: 36px; background: var(--yellow); color: var(--ink); font-size: 70px; padding: 26px 64px 30px; }
+  #edis { margin-top: 44px; font-size: 22px; }
+  #flash { position: absolute; inset: 0; background: #fff5dc; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wall"></div><div id="wash"></div><div id="cone"></div><div id="pool"></div>
+  <div id="exhibit"><div id="models"></div></div>
+  <div id="shelf"></div>
+  <div id="label"><div class="ti" id="lti"></div><div class="me" id="lme"></div></div>
+  <div id="prompt" class="t"><div id="pbox"><span id="ptext"></span><span id="caret"></span><div id="chip">📷 biscuit.jpg</div></div></div>
+  <div id="cap" class="t"></div>
+  <div id="end">
+    <div id="etop" class="t">Make your<br><i>1 of 1.</i></div>
+    <div id="lock"></div>
+    <div id="ebot" class="t">
+      <div id="esub">Turn any idea or photo<br>into a brick build.</div>
+      <div id="eoffer" class="offer"></div>
+      <div id="epill" class="pill">brickoodle.com</div>
+      <div id="edis" class="disclaimer">Brickoodle is not affiliated with or endorsed by the LEGO Group.</div>
+    </div>
+  </div>
+  <div id="flash"></div>
+</div>
+
+<script src="../build/sprites/manifest.js"></script>
+<script src="../build/sprites2/manifest.js"></script>
+<script src="config.js"></script>
+<script src="lockup.js"></script>
+<script src="../build/vo/vo.js" onerror="void 0"></script>
+<script>
+const S2 = window.SPRITES2, FPS = 30;
+
+// ---- the narration: one entry per line.  [start, end] in seconds.  These are the
+// timings without a voice track; with one, build/vo/vo.js (window.VO.lines) replaces them.
+let LINES = [
+  { cap: "This is the <i>rarest</i> brick set in the world.", at: [0.30, 3.00] },
+  { cap: "There is <i>only one.</i>", at: [3.30, 4.50] },
+  { cap: "It has <i>never</i> been in a store.", at: [4.70, 6.60] },
+  { cap: "It’s a <i>dog.</i>", at: [7.40, 8.30], big: true },
+  { cap: "His name is <i>Biscuit.</i>", at: [8.50, 9.90] },
+  { at: [10.60, 16.00], parts: [                       // one spoken line, three captions
+      [0.00, "His human typed three words,"], [0.31, "added a photo,"],
+      [0.47, "and Brickoodle turned him into <i>a real brick build.</i>"]] },
+  { cap: "So this Black Friday, skip the set <i>everybody</i> has.", at: [16.60, 19.40] },
+  { cap: "Make the one <i>nobody</i> does.", at: [19.70, 21.30] },
+  { cap: "", at: [21.90, 24.60] },                     // "brickoodle.com. Happy Brick Friday." (end card)
+];
+if (window.VO && window.VO.lines && window.VO.lines.length === LINES.length)
+  window.VO.lines.forEach((at, i) => { LINES[i].at = at; });
+const st = (i) => LINES[i].at[0], en = (i) => LINES[i].at[1];
+const DUR = Math.ceil((en(8) + 1.5) * 10) / 10;
+
+const T = {
+  reveal: st(3) - 0.06, name: st(4),
+  prompt: st(5) - 0.25, type0: st(5) + 0.25, type1: st(5) + 0.25 + 0.2 * (en(5) - st(5)),
+  chip: st(5) + 0.33 * (en(5) - st(5)),
+  build0: st(5) + 0.47 * (en(5) - st(5)), build1: en(5) - 0.35,
+  shelf: st(6) - 0.2, gallery: st(7) - 0.12, end: st(8) - 0.25,
+};
+const NB = S2.dog_steps;                                  // build frames before the finished dog
+const SHOW = [["dog", "Biscuit, 2026", "Designed by <b>his human</b>."],
+              ["house", "The House on Maple Street", "Designed by <b>the kids who grew up in it</b>."],
+              ["truck", "Grandpa’s ’72", "Designed by <b>his grandson</b>."]];
+const SHOW_GAP = 0.62;
+const TYPED = "my dog, Biscuit";
+const NBOX = 12, STAMP0 = T.shelf + 0.45, STAMP_GAP = Math.min(0.16, (T.gallery - T.shelf - 0.9) / NBOX);
+
+// sound cues, read by audio2.py
+const EVENTS = [{ t: 0.05, type: "hum" }, { t: st(1), type: "tick" }, { t: st(2), type: "tick" },
+                { t: T.reveal, type: "lights" }, { t: T.name, type: "ding2" }, { t: T.chip, type: "pop" }];
+for (let i = 0; i < TYPED.length; i++) if (TYPED[i] !== " ") EVENTS.push({ t: T.type0 + (T.type1 - T.type0) * i / TYPED.length, type: "key" });
+for (let k = 0; k <= NB; k++) EVENTS.push({ t: T.build0 + (T.build1 - T.build0) * k / NB, type: "click", p: k / NB });
+EVENTS.push({ t: T.build1 + 0.05, type: "ding" }, { t: T.shelf, type: "whoosh" });
+for (let i = 0; i < NBOX; i++) EVENTS.push({ t: STAMP0 + i * STAMP_GAP, type: "stamp" });
+SHOW.forEach((_, i) => EVENTS.push({ t: T.gallery + i * SHOW_GAP, type: "pop2", p: i / 2 }));
+EVENTS.push({ t: T.end, type: "chord" });
+window.EVENTS = EVENTS; window.DUR = DUR; window.FPS = FPS;
+window.MARKS = { reveal: T.reveal, gallery: T.gallery, end: T.end, lines: LINES.map((l) => l.at) };
+
+// ---- scene ------------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+const img = {};
+function add(name, parent) {
+  const im = new Image();
+  im.src = `../build/sprites2/${name}.png`;
+  parent.appendChild(im);
+  img[name] = im;
+}
+add("plinth", $("exhibit"));
+$("exhibit").appendChild($("models"));
+for (const n of S2.sprites) if (n !== "plinth") add(n, n === "crate" ? $("exhibit") : $("models"));
+for (let i = 0; i < NBOX; i++) {
+  const b = document.createElement("div");
+  b.className = "box";
+  b.innerHTML = '<div class="nm">SAME SET</div><div class="br"></div><div class="pc">1 OF 1,000,000</div><div class="so">SOLD OUT</div>';
+  $("shelf").appendChild(b);
+}
+const L = makeLockup($("lock"), ["base1", "w1c_0", "w1c_1", "w1c_2", "w1c_3", "w1c_4"],
+                     ["base2", "w2c_0", "w2c_1", "w2c_2", "w2c_3", "w2c_4", "w2c_5"]);
+$("end").classList.add("dark");
+L.place(900, 540, 806);
+applyOffer();
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => { u = clamp(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const outBack = (u) => { u = clamp(u); const c = 1.9; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const ramp = (t, a, d) => clamp((t - a) / d);
+
+function caption(t) {                                     // the caption on screen at time t
+  for (let i = LINES.length - 1; i >= 0; i--) {
+    const [a, b] = LINES[i].at, next = i + 1 < LINES.length ? st(i + 1) - 0.12 : b + 0.6;
+    if ((i && t < a - 0.12) || t >= Math.min(next, b + 0.9)) continue;
+    if (!LINES[i].parts) return { html: LINES[i].cap, big: !!LINES[i].big, t0: i ? a - 0.12 : -1 };
+    let pick = LINES[i].parts[0], t0 = a - 0.12;
+    for (const p of LINES[i].parts) if (t >= a + p[0] * (b - a) - 0.08) { pick = p; t0 = a + p[0] * (b - a) - 0.08; }
+    return { html: pick[1], big: false, t0 };
+  }
+  return null;
+}
+
+function renderFrame(t) {
+  const lit = ramp(t, T.reveal, 0.12);                    // 0 = silhouette, 1 = lights on
+  const inShelf = t >= T.shelf && t < T.gallery, inEnd = t >= T.end;
+
+  // ---- room ----
+  const flick = (t > 0.20 && t < 0.27) || (t > 0.34 && t < 0.38) ? 0.5 : 1;            // the lamp stutters once
+  $("wash").style.opacity = (lerp(0.10, 0.20, lit) * flick) * (inShelf ? 0.25 : 1);
+  $("cone").style.opacity = lerp(0.06, 0.13, lit) * flick * (inShelf ? 0.2 : 1);
+  $("pool").style.opacity = lerp(0.42, 0.55, lit) * flick * (inShelf ? 0 : 1);
+  $("flash").style.opacity = t >= T.reveal ? 0.7 * (1 - ramp(t, T.reveal, 0.3)) : 0;
+
+  // ---- the exhibit ----
+  const ex = $("exhibit");
+  ex.style.display = inShelf || inEnd ? "none" : "block";
+  let scale = lerp(1.0, 1.05, clamp(t / T.reveal)), dy = 0;
+  if (t >= T.reveal) scale = 1.05 + 0.05 * Math.exp(-8 * (t - T.reveal));
+  const pr = ease(ramp(t, T.prompt, 0.4)) * (t < T.shelf ? 1 : 0);
+  scale = lerp(scale, 0.9, pr); dy = 96 * pr;
+  ex.style.transform = `translateY(${dy}px) scale(${scale})`;
+  img.plinth.style.display = "block";
+  img.plinth.style.filter = `brightness(${lerp(0.72, 1, lit) * (t < 0.5 ? flick : 1)})`;
+
+  let which = "dog", pop = 1, hop = 0;
+  if (t >= T.build0 && t < T.build1) {
+    const k = Math.floor(NB * (t - T.build0) / (T.build1 - T.build0)) + 1;
+    which = k > NB ? "dog" : "dog_b" + String(k).padStart(2, "0");
+  }
+  if (t >= T.name && t < T.name + 0.5) hop = -34 * Math.abs(Math.sin(Math.PI * 2 * (t - T.name) / 0.5)) * (1 - (t - T.name));
+  if (t >= T.build1 && t < T.build1 + 0.4) hop = -30 * Math.sin(Math.PI * (t - T.build1) / 0.4);
+  let showIdx = 0;
+  if (t >= T.gallery) {
+    showIdx = Math.min(SHOW.length - 1, Math.floor((t - T.gallery) / SHOW_GAP));
+    which = SHOW[showIdx][0];
+    pop = 0.86 + 0.14 * outBack(ramp(t, T.gallery + showIdx * SHOW_GAP, 0.22));
+  }
+  for (const n in img) if (n !== "plinth") img[n].style.display = n === which ? "block" : "none";
+  // the crate hides the exhibit, then lifts away as the lights come on
+  const lift = t - T.reveal;
+  img.crate.style.display = lift < 0.6 ? "block" : "none";
+  img.crate.style.zIndex = 3;
+  img.crate.style.filter = `brightness(${0.72 * (t < 0.5 ? flick : 1)})`;
+  img.crate.style.transform = lift > 0 ? `translateY(${-5200 * lift * lift - 300 * lift}px) rotate(${-7 * lift}deg)` : "none";
+  $("models").style.filter = "none";
+  $("models").style.transform = `translateY(${hop}px) scale(${pop})`;
+
+  // ---- the wall label ----
+  const lab = $("label");
+  let ti = "Lot No. 000001", me = "Bricks. <b>Edition 1 of 1.</b>", flipAt = 0.5;
+  if (t >= st(2)) { me = "Bricks. <b>Edition 1 of 1.</b><br>Never sold in stores."; }
+  if (t >= T.name) { ti = SHOW[0][1]; me = "Bricks. <b>Edition 1 of 1.</b><br>" + SHOW[0][2]; flipAt = T.name; }
+  if (t >= T.gallery) { ti = SHOW[showIdx][1]; me = "Bricks. <b>Edition 1 of 1.</b><br>" + SHOW[showIdx][2]; flipAt = T.gallery + showIdx * SHOW_GAP; }
+  $("lti").innerHTML = ti; $("lme").innerHTML = me;
+  const hideLabel = (t >= T.prompt && t < T.gallery) || inEnd || t < 0.5;
+  lab.style.display = hideLabel ? "none" : "block";
+  lab.style.transform = `scaleY(${0.2 + 0.8 * outBack(ramp(t, flipAt, 0.2))})`;
+  lab.style.opacity = ramp(t, flipAt, 0.1);
+
+  // ---- the prompt box ----
+  const pv = t >= T.prompt && t < T.shelf;
+  $("prompt").style.display = pv ? "block" : "none";
+  if (pv) {
+    const a = ramp(t, T.prompt, 0.25);
+    $("prompt").style.opacity = a;
+    $("prompt").style.transform = `translateY(${(1 - ease(a)) * -40}px)`;
+    $("ptext").textContent = TYPED.slice(0, Math.ceil(TYPED.length * clamp((t - T.type0) / (T.type1 - T.type0))));
+    $("caret").style.opacity = Math.floor(t * 3.2) % 2 ? 0.15 : 1;
+    const c = ramp(t, T.chip, 0.2);
+    $("chip").style.opacity = c; $("chip").style.transform = `scale(${0.5 + 0.5 * outBack(c)})`;
+  }
+
+  // ---- the shelf of identical sets ----
+  $("shelf").style.display = inShelf ? "grid" : "none";
+  if (inShelf) {
+    const boxes = $("shelf").children, a = ramp(t, T.shelf, 0.25);
+    for (let i = 0; i < boxes.length; i++) {
+      boxes[i].style.opacity = ramp(t, T.shelf + 0.02 * i, 0.15);
+      boxes[i].style.transform = `translateY(${(1 - ease(a)) * 40}px)`;
+      const s = ramp(t, STAMP0 + i * STAMP_GAP, 0.1), so = boxes[i].querySelector(".so");
+      so.style.opacity = s > 0 ? 1 : 0;
+      so.style.transform = `rotate(${-9 + (i % 3) * 5}deg) scale(${2.2 - 1.2 * ease(s)})`;
+    }
+  }
+
+  // ---- captions ----
+  const c = inEnd ? null : caption(t), cap = $("cap");
+  cap.style.display = c ? "block" : "none";
+  if (c) {
+    cap.innerHTML = c.html;
+    cap.classList.toggle("big", c.big);
+    const a = ramp(t, c.t0, 0.16);
+    cap.style.opacity = a;
+    cap.style.transform = `translateY(${(1 - ease(a)) * 26}px) scale(${c.big ? 0.8 + 0.2 * outBack(a) : 1})`;
+  }
+
+  // ---- end card ----
+  const e = ramp(t, T.end, 0.3);
+  $("end").style.display = inEnd ? "block" : "none";
+  $("end").style.opacity = e;
+  if (inEnd) {
+    $("etop").style.transform = `translateY(${(1 - outBack(e)) * -50}px)`;
+    $("ebot").style.transform = `translateY(${(1 - ease(e)) * 60}px)`;
+    const p = ramp(t, T.end + 0.3, 0.3);
+    $("epill").style.transform = `scale(${0.8 + 0.2 * outBack(p) + 0.025 * Math.sin(Math.max(0, t - T.end - 0.7) * 7)})`;
+    L.place(900 * (0.94 + 0.06 * outBack(ramp(t, T.end + 0.05, 0.35))), 540, 806);
+  }
+}
+window.renderFrame = renderFrame;
+window.ready = Promise.all([L.ready(), ...Object.values(img).map((i) => i.decode().catch(() => {})), document.fonts.ready])
+  .then(() => renderFrame(0));
+</script>
+</body>
+</html>

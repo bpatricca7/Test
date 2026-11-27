@@ -43,6 +43,26 @@ it's *Brick Friday*: the day you stop buying sets and invent one.
 >
 > #BrickFriday #BlackFriday #doglovers #petgifts #brickbuild #customgift
 
+## Reel 2: `out/brick-friday-reel-2-rarest-set.mp4` (9:16, 26 s, cover `out/brick-friday-reel-2-cover.jpg`)
+
+> This is the rarest brick set in the world. There is only one. It has never been in a store.
+>
+> It's a dog. His name is Biscuit. 🐶
+>
+> His human typed three words, added a photo, and Brickoodle turned him into a real brick build.
+>
+> This Black Friday, skip the set everybody has. Make the one nobody does 👉 brickoodle.com
+>
+> #BrickFriday #BlackFriday #1of1 #doglovers #dogsofinstagram #brickbuild #afol #customgift
+
+## Feed 4: `out/brick-friday-4-rarest-set.png` ("The rarest brick set in the world is a dog named Biscuit.")
+
+> Edition: 1 of 1. Never sold in stores. Designed by his human.
+>
+> Meet Biscuit, the rarest brick set in the world. Describe yours or upload a photo 👉 brickoodle.com
+>
+> #BrickFriday #BlackFriday #1of1 #doglovers #petgifts #brickbuild
+
 ## Story: `out/brick-friday-story.png` (9:16)
 
 Add a link sticker to brickoodle.com in the empty space under the button.
@@ -51,7 +71,9 @@ Add a link sticker to brickoodle.com in the empty space under the button.
 
 - **Order to post:** the reel first (it explains the joke), then Feed 1, 2, 3 through the day.
   The three feed ads also work as one carousel in that order.
-- **Sound:** the reel has its own brick clicks and a light beat. You can also mute it in
+- **Reel 2's voice:** the narration is recorded but not in the video yet (see the README). Until
+  it is, the reel plays with captions and sound effects.
+- **Sound:** each reel has its own brick clicks and a light beat. You can also mute it in
   Instagram and add a trending track.
 - **Offer line:** none of the ads promise a discount. To add one to every ad, run
   `OFFER="your offer here" ./build.sh`.

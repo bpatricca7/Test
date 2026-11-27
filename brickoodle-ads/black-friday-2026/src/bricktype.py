@@ -65,9 +65,10 @@ def split(n, row):
 
 
 class Brick:
-    def __init__(self, x, row, n, colour, letter, clear=False):
+    def __init__(self, x, row, n, colour, letter, clear=False, rows=ROWS):
         self.x, self.row, self.n = x, row, n          # x: left stud of the brick, in studs
         self.colour, self.letter, self.clear = colour, letter, clear
+        self.rows = rows                              # height of the whole model, in bricks
 
     @property
     def cx(self):
@@ -77,7 +78,7 @@ class Brick:
         dat, rot = BRICK[self.n]
         c = CLEAR if self.clear else (self.colour if colour is None else colour)
         m = "0 0 1 0 1 0 -1 0 0" if rot else "1 0 0 0 1 0 0 0 1"
-        return f"1 {c} {self.cx * 20:g} {-(ROWS - self.row) * 24} 0 {m} {dat}"
+        return f"1 {c} {self.cx * 20:g} {-(self.rows - self.row) * 24} 0 {m} {dat}"
 
 
 def word(text, colours=None, gap=1):
@@ -102,6 +103,65 @@ def word(text, colours=None, gap=1):
                     x += n
         x0 += COLS + gap
     return bricks, x0 - gap
+
+
+def split_run(n, row):
+    """Like split(), for a run of any length."""
+    if n <= 6:
+        return split(n, row)
+    out = [2] if row % 2 else []
+    n -= sum(out)
+    while n > 6:
+        out.append(4)
+        n -= 4
+    return out + split(n, row)
+
+
+def relief(grid, palette):
+    """A brick picture: grid is rows of one-letter colour keys ('.' = empty),
+    top row first; each cell is one stud wide and one brick tall, two studs deep.
+    Returns (bricks, width in studs), bottom row first."""
+    rows, width = len(grid), max(len(r) for r in grid)
+    bricks = []
+    for row in range(rows - 1, -1, -1):
+        cells = grid[row].ljust(width, ".")
+        c = 0
+        while c < width:
+            if cells[c] == ".":
+                c += 1
+                continue
+            kind, start = cells[c], c
+            while c < width and cells[c] == kind:
+                c += 1
+            x = start
+            for n in split_run(c - start, row):
+                bricks.append(Brick(x, row, n, palette[kind], 0, rows=rows))
+                x += n
+    return bricks, width
+
+
+def plinth_lines(width, courses=5, colour=WHITE, x0=0):
+    """A display plinth under the ground line: 'width' studs wide, 6 deep."""
+    out = []
+    for c in range(courses):
+        for z in (-40, 0, 40):
+            x, odd = x0, (c + (z // 40)) % 2
+            sizes = ([2] if odd else []) + [4] * ((width - (2 if odd else 0)) // 4)
+            if sum(sizes) < width:
+                sizes.append(width - sum(sizes))
+            for n in sizes:
+                dat, rot = BRICK[n]
+                out.append(f"1 {colour} {(x + n / 2) * 20:g} {c * 24} {z} 1 0 0 0 1 0 0 0 1 {dat}")
+                x += n
+    return out
+
+
+def camera_at(tx, ty, lat=13, lon=14, dist=5200):
+    """Camera aimed at the point (tx, ty, 0), in LDraw units."""
+    la, lo = math.radians(lat), math.radians(lon)
+    pos = (tx + dist * math.sin(lo) * math.cos(la), ty - dist * math.sin(la),
+           -dist * math.cos(lo) * math.cos(la))
+    return [f"{v:.2f}" for v in (*pos, tx, ty, 0, 0, -1, 0)]
 
 
 def base_lines(width, colour, margin=1):
