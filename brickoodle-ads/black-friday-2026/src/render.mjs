@@ -22,6 +22,7 @@ const STILLS = [
   ["feed-2-cant-sell-out.html", "brick-friday-2-cant-sell-out.png", 1080, 1350],
   ["feed-3-receipt.html", "brick-friday-3-receipt.png", 1080, 1350],
   ["feed-4-rarest-set.html", "brick-friday-4-rarest-set.png", 1080, 1350],
+  ["feed-5-speedrun.html", "brick-friday-5-speedrun.png", 1080, 1350],
   ["story-two-letters.html", "brick-friday-story.png", 1080, 1920],
 ];
 

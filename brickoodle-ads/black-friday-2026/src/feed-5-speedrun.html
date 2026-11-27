@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Brick Friday: any%</title>
+<link rel="stylesheet" href="common.css"><link rel="stylesheet" href="feed.css">
+<style>
+  #stage { background: #0D0E12; color: #fff; }
+  #grid { position: absolute; inset: 0;
+          background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 60px),
+                      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 60px); }
+  #glow { position: absolute; left: 40px; top: 260px; width: 1000px; height: 700px;
+          background: radial-gradient(ellipse at 50% 55%, rgba(255, 210, 31, .17), rgba(255, 210, 31, 0) 64%); }
+  .mono { font-family: "JetBrains Mono", monospace; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #head { top: 56px; }
+  #h1 { font-size: 88px; display: inline-block; vertical-align: middle; }
+  #tag { display: inline-block; vertical-align: middle; margin-left: 20px; background: var(--yellow); color: var(--ink);
+         font-family: "Archivo Black"; font-size: 48px; padding: 6px 20px 9px; border-radius: 12px; transform: rotate(-3deg); }
+  #h2 { margin-top: 12px; font-size: 27px; font-weight: 800; letter-spacing: .15em; color: #9aa0ad; }
+  #run { position: absolute; left: 130px; top: 142px; width: 820px; height: 820px; }
+  #timer { position: absolute; left: 64px; top: 880px; font-size: 132px; line-height: 1; color: var(--yellow); letter-spacing: -.02em; }
+  #rec { position: absolute; right: 60px; top: 892px; text-align: right; font-size: 60px; line-height: 1.0; color: #fff; transform: rotate(-3deg); }
+  #rec b { color: var(--yellow); font-weight: 400; }
+  #checks { position: absolute; left: 64px; top: 1026px; font-family: "Archivo Black"; font-size: 38px; text-transform: uppercase; line-height: 1.3; }
+  #checks b { color: #37E06F; font-weight: 400; margin-right: 12px; }
+  #checks span { margin-right: 30px; white-space: nowrap; }
+  #cta { left: 64px; top: 1168px; font-size: 32px; line-height: 1.25; }
+  #offer { left: 64px; top: 1112px; font-size: 36px; color: var(--yellow); }
+  #pill { right: 60px; top: 1168px; background: var(--yellow); color: var(--ink); font-size: 46px; padding: 16px 38px 20px; }
+  #dis { left: 64px; top: 1288px; font-size: 15px; }
+</style></head>
+<body><div id="stage">
+  <div id="grid"></div><div id="glow"></div>
+  <img id="run" src="../build/run/f0282.png">
+  <div id="head" class="abs center">
+    <div><span id="h1" class="h">Black Friday</span><span id="tag">ANY%</span></div>
+    <div id="h2">SPEEDRUN · CATEGORY: THE PERFECT GIFT</div>
+  </div>
+  <div id="timer" class="mono">0:08.40</div>
+  <div id="rec" class="h">New<br><b>record</b></div>
+  <div id="checks"><span><b>✔</b>No line</span><span><b>✔</b>No parking lot</span><br><span><b>✔</b>Nobody else has one</span></div>
+  <div id="offer" class="abs offerline offer"></div>
+  <div id="cta" class="abs">Your run starts with a photo.<br>Describe it or upload one.</div>
+  <div id="pill" class="abs pill">brickoodle.com</div>
+  <div id="dis" class="abs disclaimer">A real 501-piece brick model; the 8.40 s is a timelapse. Brickoodle is not affiliated with or endorsed by the LEGO Group.</div>
+</div>
+<script src="config.js"></script><script src="lockup.js"></script>
+<script>
+applyOffer();
+window.ready = Promise.all([document.getElementById("run").decode(), document.fonts.ready]);
+</script></body></html>

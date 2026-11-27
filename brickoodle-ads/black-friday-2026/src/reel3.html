@@ -1,0 +1,215 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Brick Friday reel 3: Black Friday any%</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  #stage { width: 1080px; height: 1920px; background: #0D0E12; color: #fff; }
+  #grid { position: absolute; inset: 0;
+          background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 60px),
+                      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 60px); }
+  #glow { position: absolute; left: 40px; top: 420px; width: 1000px; height: 760px;
+          background: radial-gradient(ellipse at 50% 55%, rgba(255, 210, 31, .16), rgba(255, 210, 31, 0) 64%); }
+  #shade { position: absolute; left: 190px; top: 960px; width: 700px; height: 150px;
+           background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0) 68%); }
+  .t { position: absolute; left: 0; width: 1080px; text-align: center; }
+  .mono { font-family: "JetBrains Mono", monospace; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  #head { top: 232px; }
+  #h1 { font-size: 84px; display: inline-block; vertical-align: middle; }
+  #tag { display: inline-block; vertical-align: middle; margin-left: 20px; background: var(--yellow); color: var(--ink);
+         font-family: "Archivo Black"; font-size: 46px; padding: 6px 20px 9px; border-radius: 12px; transform: rotate(-3deg); }
+  #h2 { margin-top: 12px; font-size: 27px; font-weight: 800; letter-spacing: .15em; color: #9aa0ad; }
+  #h3 { margin-top: 8px; font-size: 22px; font-weight: 600; color: #6f7582; }
+
+  #run { position: absolute; left: 50px; top: 296px; width: 980px; height: 980px; transform-origin: 50% 60%; }
+  #hook { top: 580px; font-size: 116px; line-height: 1.0; text-shadow: 0 8px 0 #000, 0 0 60px rgba(0,0,0,.9); }
+  #hook b { color: var(--yellow); font-weight: 400; }
+  #go { top: 600px; font-size: 300px; color: var(--yellow); text-shadow: 0 10px 0 #000; }
+
+  #hud { position: absolute; left: 60px; top: 1136px; width: 960px; }
+  #timer { font-size: 124px; line-height: 1; color: #37E06F; letter-spacing: -.02em; }
+  #timer.done { color: var(--yellow); }
+  #bricks { position: absolute; right: 0; top: 8px; text-align: right; }
+  #bricks .k { font-size: 24px; font-weight: 800; letter-spacing: .16em; color: #9aa0ad; }
+  #bricks .v { font-size: 56px; line-height: 1.1; }
+  #bricks .v span { color: #6f7582; }
+  #splits { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; row-gap: 8px; grid-auto-flow: column;
+            grid-template-rows: repeat(3, auto); }
+  .split { display: flex; justify-content: space-between; align-items: baseline; padding: 9px 18px; border-radius: 10px;
+        background: rgba(255,255,255,.05); font-size: 30px; font-weight: 800; color: #6f7582; }
+  .split .tm { font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 30px; }
+  .split.on { color: #fff; background: rgba(255,255,255,.1); }
+  .split.on .tm { color: var(--yellow); }
+
+  #record { top: 470px; font-size: 150px; line-height: .95; color: var(--yellow); text-shadow: 0 9px 0 #000, 0 0 70px rgba(0,0,0,.9); }
+  #record small { display: block; margin-top: 16px; font-size: 54px; color: #fff; }
+  .cf { position: absolute; width: 34px; height: 20px; border-radius: 4px; }
+
+  #checks { position: absolute; left: 60px; top: 1296px; width: 960px; }
+  .ck { font-family: "Archivo Black"; font-size: 54px; line-height: 1.24; text-transform: uppercase; }
+  .ck b { color: #37E06F; font-weight: 400; margin-right: 18px; }
+
+  #etop { top: 236px; font-size: 92px; line-height: 1.0; }
+  #etop b { color: var(--yellow); font-weight: 400; }
+  #ebot { top: 1150px; }
+  #esub { font-size: 40px; line-height: 1.25; }
+  #eoffer { margin-top: 22px; font-size: 44px; color: var(--yellow); font-family: "Archivo Black"; text-transform: uppercase; }
+  #epill { margin-top: 34px; background: var(--yellow); color: var(--ink); font-size: 70px; padding: 26px 64px 30px; }
+  #edis { margin-top: 36px; font-size: 22px; line-height: 1.5; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div><div id="glow"></div><div id="shade"></div>
+  <img id="run">
+
+  <div id="head" class="t">
+    <div><span id="h1" class="h">Black Friday</span><span id="tag">ANY%</span></div>
+    <div id="h2">SPEEDRUN · CATEGORY: THE PERFECT GIFT</div>
+    <div id="h3">Timelapse of a real 501-piece brick model</div>
+  </div>
+
+  <div id="hud">
+    <div id="timer" class="mono">0:00.00</div>
+    <div id="bricks"><div class="k">BRICKS</div><div class="v mono"><b id="bn">0</b><span>/501</span></div></div>
+    <div id="splits"></div>
+  </div>
+  <div id="checks"></div>
+
+  <div id="hook" class="t h">Speedrunning<br><b>Black Friday</b></div>
+  <div id="go" class="t h">GO!</div>
+  <div id="record" class="t h">New record<small>Gift acquired. No line.</small></div>
+  <div id="confetti"></div>
+
+  <div id="etop" class="t h">Your run starts<br><b>with a photo.</b></div>
+  <div id="ebot" class="t">
+    <div id="esub">Describe it or upload a photo.<br>Brickoodle turns it into a brick build.</div>
+    <div id="eoffer" class="offer"></div>
+    <div id="epill" class="pill">brickoodle.com</div>
+    <div id="edis" class="disclaimer">Timelapse sped up (a lot). Brickoodle is not affiliated<br>with or endorsed by the LEGO Group.</div>
+  </div>
+  <div id="flash"></div>
+</div>
+
+<script src="../build/run/run.js"></script>
+<script src="config.js"></script>
+<script src="lockup.js"></script>
+<script>
+const R = window.RUN, FPS = R.fps, DUR = 17.0;
+const T = { go: R.pre / FPS, done: (R.pre + R.build) / FPS };
+T.checks = T.done + 1.9; T.end = T.done + 4.5;
+const CHECKS = ["No line", "No parking lot", "Nobody else has one"], CHECK_GAP = 0.6;
+const fmt = (s) => `0:${String(Math.floor(s)).padStart(2, "0")}.${String(Math.floor(s * 100) % 100).padStart(2, "0")}`;
+
+// sound cues, read by audio3.py
+const EVENTS = [{ t: 0.10, type: "ready" }, { t: 0.40, type: "ready" }, { t: 0.70, type: "ready" }, { t: T.go, type: "go" }];
+for (let f = R.pre; f < R.pre + R.build; f += 3) EVENTS.push({ t: f / FPS, type: "click", p: (f - R.pre) / R.build });
+R.splits.slice(0, -1).forEach((s, i) => EVENTS.push({ t: s.frame / FPS, type: "split", p: i / 5 }));
+EVENTS.push({ t: T.done, type: "finish" });
+CHECKS.forEach((_, i) => EVENTS.push({ t: T.checks + i * CHECK_GAP, type: "check", p: i / 2 }));
+EVENTS.push({ t: T.end, type: "chord" });
+window.EVENTS = EVENTS; window.DUR = DUR; window.FPS = FPS; window.MARKS = { go: T.go, done: T.done, end: T.end };
+
+// ---- scene ------------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+for (const s of R.splits) {
+  const d = document.createElement("div");
+  d.className = "split";
+  d.innerHTML = `<span>${s.name}</span><span class="tm">-:--.--</span>`;
+  $("splits").appendChild(d);
+}
+for (const c of CHECKS) {
+  const d = document.createElement("div");
+  d.className = "ck";
+  d.innerHTML = `<b>✔</b>${c}`;
+  $("checks").appendChild(d);
+}
+// brick confetti, from a fixed seed so every render matches
+let seed = 8402026;
+const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const COLS = ["#E3262B", "#FFD21F", "#2A6FDB", "#3FB34F", "#F28C28", "#56C1E8", "#ffffff"];
+const conf = [];
+for (let i = 0; i < 90; i++) {
+  const d = document.createElement("div");
+  d.className = "cf";
+  d.style.background = COLS[i % COLS.length];
+  $("confetti").appendChild(d);
+  conf.push({ d, x: rnd() * 1080, vy: 700 + rnd() * 900, vx: (rnd() - 0.5) * 300, r: rnd() * 360, vr: (rnd() - 0.5) * 900, t0: rnd() * 0.5, s: 0.7 + rnd() * 0.9 });
+}
+applyOffer();
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (u) => { u = clamp(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const outBack = (u) => { u = clamp(u); const c = 1.9; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const ramp = (t, a, d) => clamp((t - a) / d);
+const show = (el, opacity, tf = "none") => { el.style.opacity = opacity; el.style.transform = tf; el.style.visibility = opacity <= 0.001 ? "hidden" : "visible"; };
+let loaded = -1;
+
+async function renderFrame(t) {
+  const total = R.pre + R.build + R.hold, f = Math.min(total - 1, Math.round(t * FPS));
+  if (f !== loaded) {                                      // one render of the house per frame, loaded as needed
+    $("run").src = `../build/run/f${String(f).padStart(4, "0")}.png`;
+    await $("run").decode();
+    loaded = f;
+  }
+  const inEnd = t >= T.end, e = ramp(t, T.end, 0.3);
+  const pump = t >= T.done ? 1 + 0.06 * Math.exp(-6 * (t - T.done)) * Math.cos(18 * (t - T.done)) : 1;
+  const drift = 1 + 0.07 * ease(ramp(t, T.done, 5));        // the finished house is one held frame; ease in on it
+  $("run").style.transform = `scale(${pump * drift})`;
+  $("flash").style.opacity = (t >= T.go ? 0.5 * (1 - ramp(t, T.go, 0.15)) : 0) + (t >= T.done ? 0.75 * (1 - ramp(t, T.done, 0.3)) : 0);
+
+  // ---- top ----
+  show($("head"), 1 - e, `translateY(${-40 * e}px)`);
+  show($("hook"), 1 - ramp(t, T.go - 0.12, 0.1), `scale(${1 + 0.04 * Math.sin(t * 9)})`);
+  const g = ramp(t, T.go, 0.1), gout = ramp(t, T.go + 0.35, 0.18);
+  show($("go"), g * (1 - gout), `scale(${0.5 + 0.5 * outBack(g) + 0.5 * gout})`);
+
+  // ---- the timer, the brick count and the splits ----
+  const el = clamp(t - T.go, 0, T.done - T.go);
+  $("timer").textContent = fmt(el);
+  $("timer").classList.toggle("done", t >= T.done);
+  $("timer").style.transform = t >= T.done ? `scale(${1 + 0.12 * Math.exp(-5 * (t - T.done)) * Math.abs(Math.cos(14 * (t - T.done)))})` : "none";
+  $("timer").style.transformOrigin = "0 60%";
+  $("bn").textContent = t < T.go ? 0 : R.counts[f];
+  const rows = $("splits").children;
+  R.splits.forEach((s, i) => {
+    const on = f >= s.frame;
+    rows[i].classList.toggle("on", on);
+    rows[i].querySelector(".tm").textContent = on ? fmt((s.frame - R.pre + 1) / FPS) : "-:--.--";
+    const d = t - s.frame / FPS;
+    rows[i].style.transform = on && d < 0.25 ? `scale(${1 + 0.07 * Math.sin(Math.PI * d / 0.25)})` : "none";
+  });
+  show($("hud"), 1 - e, `translateY(${40 * e}px)`);
+  const hideSplits = ramp(t, T.checks - 0.25, 0.2);
+  $("splits").style.opacity = 1 - hideSplits;
+
+  // ---- the finish ----
+  const r = ramp(t, T.done + 0.05, 0.16), rout = ramp(t, T.checks - 0.2, 0.2);
+  show($("record"), r * (1 - rout), `rotate(-4deg) scale(${0.6 + 0.4 * outBack(r)})`);
+  for (const c of conf) {
+    const d = t - T.done - c.t0;
+    if (d < 0 || d > 2.4) { c.d.style.display = "none"; continue; }
+    c.d.style.display = "block";
+    c.d.style.transform = `translate(${c.x + c.vx * d}px, ${-60 + c.vy * d + 300 * d * d}px) rotate(${c.r + c.vr * d}deg) scale(${c.s})`;
+  }
+  const cks = $("checks").children;
+  for (let i = 0; i < cks.length; i++) {
+    const a = ramp(t, T.checks + i * CHECK_GAP, 0.16);
+    cks[i].style.opacity = a * (1 - e);
+    cks[i].style.transform = `translateX(${(1 - outBack(a)) * -60}px)`;
+  }
+
+  // ---- end card ----
+  show($("etop"), e, `translateY(${(1 - outBack(e)) * -50}px)`);
+  show($("ebot"), e, `translateY(${(1 - ease(e)) * 60}px)`);
+  const p = ramp(t, T.end + 0.3, 0.3);
+  $("epill").style.transform = `scale(${0.8 + 0.2 * outBack(p) + 0.025 * Math.sin(Math.max(0, t - T.end - 0.7) * 7)})`;
+}
+window.renderFrame = renderFrame;
+window.ready = document.fonts.ready.then(() => renderFrame(0));
+</script>
+</body>
+</html>

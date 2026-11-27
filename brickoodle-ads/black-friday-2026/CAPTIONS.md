@@ -63,6 +63,38 @@ it's *Brick Friday*: the day you stop buying sets and invent one.
 >
 > #BrickFriday #BlackFriday #1of1 #doglovers #petgifts #brickbuild
 
+## Reel 3: `out/brick-friday-reel-3-speedrun.mp4` (9:16, 17 s, cover `out/brick-friday-reel-3-cover.jpg`)
+
+> Black Friday any% speedrun. Category: the perfect gift. 🏁
+>
+> 501 bricks. 8.40 seconds. New record. (Fine, it's a timelapse. The real build takes an evening, and that's the fun part.)
+>
+> ✔ No line ✔ No parking lot ✔ Nobody else has one
+>
+> Your run starts with a photo 👉 brickoodle.com
+>
+> #BrickFriday #BlackFriday #speedrun #timelapse #brickbuild #afol #customgift
+
+## Reel 4: `out/brick-friday-reel-4-choose-your-build.mp4` (9:16, 13 s, cover `out/brick-friday-reel-4-cover.jpg`)
+
+> Choose your build. 🎮
+>
+> Biscuit: loyalty MAX. The old house: memories MAX, mortgage NONE. Grandpa's '72: mileage 0.
+>
+> Or pick the mystery box. It can be anything: describe it or upload a photo, and Brickoodle turns it into a brick build.
+>
+> Press start 👉 brickoodle.com
+>
+> #BrickFriday #BlackFriday #chooseyourfighter #brickbuild #afol #customgift #giftideas
+
+## Feed 5: `out/brick-friday-5-speedrun.png` ("Black Friday any%: 0:08.40, new record")
+
+> New record in Black Friday any%: one perfect gift, no line, no parking lot.
+>
+> Your run starts with a photo 👉 brickoodle.com
+>
+> #BrickFriday #BlackFriday #speedrun #brickbuild #customgift
+
 ## Story: `out/brick-friday-story.png` (9:16)
 
 Add a link sticker to brickoodle.com in the empty space under the button.

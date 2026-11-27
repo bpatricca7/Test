@@ -1,0 +1,187 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Brick Friday reel 4: choose your build</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  #stage { width: 1080px; height: 1920px; background: #0D0E12; color: #fff; }
+  #grid { position: absolute; inset: 0;
+          background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 60px),
+                      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 60px); }
+  .t { position: absolute; left: 0; width: 1080px; text-align: center; }
+  #head { top: 236px; }
+  #h1 { font-size: 86px; color: var(--yellow); }
+  #h2 { margin-top: 12px; font-size: 27px; font-weight: 800; letter-spacing: .15em; color: #9aa0ad; }
+
+  #tiles { position: absolute; left: 80px; top: 404px; width: 920px; display: grid; grid-template-columns: 450px 450px; gap: 20px; }
+  .tile { position: relative; height: 400px; border-radius: 20px; background: #171922; border: 5px solid #2a2d3a; overflow: hidden; }
+  .tile .pic { position: absolute; left: 0; top: 14px; width: 100%; height: 300px; }
+  .tile .nm { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; line-height: 70px; text-align: center;
+              font-family: "Archivo Black"; font-size: 30px; background: #22242f; letter-spacing: .02em; }
+  .tile .p1 { position: absolute; left: 14px; top: 14px; background: var(--yellow); color: var(--ink); font-family: "Archivo Black";
+              font-size: 26px; padding: 3px 12px 5px; border-radius: 8px; display: none; }
+  .tile.sel { border-color: var(--yellow); box-shadow: 0 0 0 4px var(--yellow), 0 0 70px rgba(255, 210, 31, .45); z-index: 2; }
+  .tile.sel .nm { background: var(--yellow); color: var(--ink); }
+  .tile.sel .p1 { display: block; }
+  .cut { position: absolute; overflow: hidden; }
+  .cut img { position: absolute; max-width: none; }
+
+  #stats { position: absolute; left: 80px; top: 1262px; width: 920px; }
+  #sname { font-family: "Archivo Black"; font-size: 60px; text-transform: uppercase; line-height: 1.1; }
+  .st { display: flex; align-items: center; margin-top: 15px; font-size: 29px; font-weight: 800; letter-spacing: .1em; color: #9aa0ad; }
+  .st .lb { width: 268px; }
+  .st .bar { display: flex; gap: 6px; }
+  .st .bar i { display: block; width: 37px; height: 30px; border-radius: 4px; background: #2a2d3a; }
+  .st .bar i.on { background: #37E06F; }
+  .st .vl { margin-left: 20px; font-family: "Archivo Black"; font-size: 32px; color: #fff; letter-spacing: 0; }
+
+  #banner { top: 760px; font-size: 76px; line-height: 1.05; padding: 26px 0 30px; background: var(--yellow); color: var(--ink); }
+  #banner small { display: block; font-size: 40px; }
+
+  #big { position: absolute; left: 190px; top: 560px; width: 700px; height: 470px; }
+  #say { top: 300px; font-size: 96px; line-height: 1.0; }
+  #say b { color: var(--yellow); font-weight: 400; }
+  #pbox { position: absolute; left: 110px; top: 1130px; width: 860px; height: 124px; border-radius: 34px; background: #fff; text-align: left;
+          padding: 0 40px; line-height: 124px; font-size: 46px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  #caret { display: inline-block; width: 4px; height: 54px; background: var(--ink); vertical-align: -9px; margin-left: 4px; }
+
+  #start { top: 520px; font-size: 150px; line-height: .95; color: var(--yellow); }
+  #ebot { top: 910px; }
+  #esub { font-size: 40px; line-height: 1.25; }
+  #eoffer { margin-top: 22px; font-size: 44px; color: var(--yellow); font-family: "Archivo Black"; text-transform: uppercase; }
+  #epill { margin-top: 38px; background: var(--yellow); color: var(--ink); font-size: 70px; padding: 26px 64px 30px; }
+  #edis { margin-top: 44px; font-size: 22px; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="head" class="t"><div id="h1" class="h">Choose your build</div><div id="h2">BLACK FRIDAY EDITION · 1 PLAYER</div></div>
+  <div id="tiles"></div>
+  <div id="stats"><div id="sname"></div><div id="srows"></div></div>
+  <div id="banner" class="t h"><small>Player 1 selects</small>Your idea</div>
+
+  <div id="say" class="t h">It can be<br><b>anything.</b></div>
+  <div id="big"></div>
+  <div id="pbox"><span id="ptext"></span><span id="caret"></span></div>
+
+  <div id="start" class="t h">Press<br>start</div>
+  <div id="ebot" class="t">
+    <div id="esub">Describe it or upload a photo.<br>Brickoodle turns it into a brick build.</div>
+    <div id="eoffer" class="offer"></div>
+    <div id="epill" class="pill">brickoodle.com</div>
+    <div id="edis" class="disclaimer">Brickoodle is not affiliated with or endorsed by the LEGO Group.</div>
+  </div>
+  <div id="flash"></div>
+</div>
+
+<script src="../build/sprites2/manifest.js"></script>
+<script src="config.js"></script>
+<script src="lockup.js"></script>
+<script>
+const S2 = window.SPRITES2, FPS = 30, DUR = 13.0;
+// the roster: sprite, name, and three stats (label, bars out of 10, value)
+const ROSTER = [
+  ["dog", "Biscuit", [["LOYALTY", 10, "MAX"], ["FETCH", 7, ""], ["IN STORES", 0, "NEVER"]]],
+  ["house", "The old house", [["MEMORIES", 10, "MAX"], ["MORTGAGE", 0, "NONE"], ["IN STORES", 0, "NEVER"]]],
+  ["truck", "Grandpa’s ’72", [["NOSTALGIA", 10, "MAX"], ["MILEAGE", 0, "0 MI"], ["IN STORES", 0, "NEVER"]]],
+  ["crate", "Your idea", [["RARITY", 10, "1 OF 1"], ["DESIGNED BY", 10, "YOU"], ["IN STORES", 0, "NEVER"]]],
+];
+const HOVER = [0, 1.3, 2.5, 3.7];                // when the cursor lands on each tile
+const T = { pick: 5.1, zoom: 6.5, type0: 7.3, type1: 8.3, end: 9.3 };
+const TYPED = "my dog, as a brick set";
+const REVEAL = ["dog", "house", "truck"];        // what the crate becomes, in turn, while the prompt is typed
+
+const EVENTS = HOVER.map((t, i) => ({ t: t + (i ? 0 : 0.05), type: "move", p: i / 3 }));
+EVENTS.push({ t: T.pick, type: "pick" }, { t: T.zoom, type: "whoosh" });
+for (let i = 0; i < TYPED.length; i++) if (TYPED[i] !== " ") EVENTS.push({ t: T.type0 + (T.type1 - T.type0) * i / TYPED.length, type: "key" });
+EVENTS.push({ t: T.type1 + 0.15, type: "pop" }, { t: T.end, type: "chord" });
+window.EVENTS = EVENTS; window.DUR = DUR; window.FPS = FPS; window.MARKS = { pick: T.pick, end: T.end };
+
+// ---- scene ------------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+const imgs = [];
+function cut(name, parent, maxW, maxH) {          // one sprite, cropped to its bricks and fitted into maxW x maxH
+  const [x0, y0, x1, y1] = S2.box[name], k = Math.min(maxW / (x1 - x0), maxH / (y1 - y0));
+  const d = document.createElement("div");
+  d.className = "cut";
+  Object.assign(d.style, { width: (x1 - x0) * k + "px", height: (y1 - y0) * k + "px",
+                           left: `calc(50% - ${(x1 - x0) * k / 2}px)`, top: `calc(50% - ${(y1 - y0) * k / 2}px)` });
+  const im = new Image();
+  im.src = `../build/sprites2/${name}.png`;
+  Object.assign(im.style, { width: S2.w * k + "px", left: -x0 * k + "px", top: -y0 * k + "px" });
+  d.appendChild(im);
+  parent.appendChild(d);
+  imgs.push(im);
+  return d;
+}
+const tiles = ROSTER.map(([sprite, name]) => {
+  const t = document.createElement("div");
+  t.className = "tile";
+  t.innerHTML = `<div class="pic"></div><div class="p1">P1</div><div class="nm">${name.toUpperCase()}</div>`;
+  cut(sprite, t.querySelector(".pic"), 380, 270);
+  $("tiles").appendChild(t);
+  return t;
+});
+const big = {};
+for (const n of ["crate", ...REVEAL]) { big[n] = cut(n, $("big"), 700, 470); }
+applyOffer();
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (u) => { u = clamp(u); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const outBack = (u) => { u = clamp(u); const c = 1.9; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const ramp = (t, a, d) => clamp((t - a) / d);
+const show = (el, opacity, tf = "none") => { el.style.opacity = opacity; el.style.transform = tf; el.style.visibility = opacity <= 0.001 ? "hidden" : "visible"; };
+
+function renderFrame(t) {
+  const z = ramp(t, T.zoom, 0.3), e = ramp(t, T.end, 0.3);
+  let sel = 0, t0 = 0;
+  HOVER.forEach((h, i) => { if (t >= h) { sel = i; t0 = h; } });
+
+  // ---- the select screen ----
+  show($("head"), 1 - z, `translateY(${-40 * z}px)`);
+  show($("tiles"), 1 - z, `scale(${1 - 0.06 * z})`);
+  tiles.forEach((tile, i) => {
+    tile.classList.toggle("sel", i === sel);
+    const picked = t >= T.pick, blink = picked && i === sel && Math.floor((t - T.pick) * 12) % 2 === 0 && t < T.pick + 0.5;
+    tile.style.opacity = picked && i !== sel ? 0.28 : 1;
+    tile.style.transform = `scale(${i === sel ? 1 + 0.045 * outBack(ramp(t, t0, 0.16)) : 1})`;
+    tile.style.filter = blink ? "brightness(1.8)" : "none";
+  });
+  const [, name, stats] = ROSTER[sel];
+  $("sname").textContent = name;
+  $("srows").innerHTML = stats.map(([lb, n, v], r) => {
+    const filled = Math.round(n * (sel ? ramp(t, t0 + 0.06 * r, 0.3) : 1));     // the first tile starts filled: it is the cover
+    return `<div class="st"><span class="lb">${lb}</span><span class="bar">` +
+      Array.from({ length: 10 }, (_, k) => `<i class="${k < filled ? "on" : ""}"></i>`).join("") + `</span><span class="vl">${v}</span></div>`;
+  }).join("");
+  show($("stats"), 1 - z, `translateY(${40 * z}px)`);
+  const b = ramp(t, T.pick + 0.1, 0.16);
+  show($("banner"), b * (1 - z), `rotate(-3deg) scale(${0.7 + 0.3 * outBack(b)})`);
+  $("flash").style.opacity = t >= T.pick ? 0.6 * (1 - ramp(t, T.pick, 0.22)) : 0;
+
+  // ---- "it can be anything": the crate turns into each build while the prompt is typed ----
+  const mid = z * (1 - e);
+  show($("say"), mid, `translateY(${(1 - outBack(z)) * -40}px)`);
+  show($("pbox"), mid * ramp(t, T.type0 - 0.3, 0.2), `translateY(${(1 - ease(ramp(t, T.type0 - 0.3, 0.25))) * 40}px)`);
+  $("ptext").textContent = TYPED.slice(0, Math.ceil(TYPED.length * clamp((t - T.type0) / (T.type1 - T.type0))));
+  $("caret").style.opacity = Math.floor(t * 3.2) % 2 ? 0.15 : 1;
+  let which = "crate", w0 = T.zoom;
+  if (t >= T.type1 + 0.15) { which = "dog"; w0 = T.type1 + 0.15; }
+  for (const n in big) big[n].style.display = n === which ? "block" : "none";
+  show($("big"), mid, `scale(${0.8 + 0.2 * outBack(ramp(t, w0, 0.22))})`);
+
+  // ---- end card ----
+  const blinkOn = Math.floor((t - T.end) * 2.5) % 2 === 0;
+  show($("start"), e * (t < T.end + 0.4 || blinkOn ? 1 : 0.25), `scale(${0.8 + 0.2 * outBack(e)})`);
+  show($("ebot"), e, `translateY(${(1 - ease(e)) * 60}px)`);
+  const p = ramp(t, T.end + 0.3, 0.3);
+  $("epill").style.transform = `scale(${0.8 + 0.2 * outBack(p) + 0.025 * Math.sin(Math.max(0, t - T.end - 0.7) * 7)})`;
+}
+window.renderFrame = renderFrame;
+window.ready = Promise.all([...imgs.map((i) => i.decode().catch(() => {})), document.fonts.ready]).then(() => renderFrame(0));
+</script>
+</body>
+</html>

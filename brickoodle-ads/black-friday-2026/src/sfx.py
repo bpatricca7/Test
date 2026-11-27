@@ -50,6 +50,27 @@ def whoosh(d=0.24):
     return np.diff(n, prepend=0) * np.sin(np.pi * t_(d) / d) ** 2
 
 
+def square(f, d, duty=0.5, tau=None):
+    """A soft-edged square wave note."""
+    t = t_(d)
+    w = np.where((t * f) % 1.0 < duty, 1.0, -1.0)
+    w = np.convolve(w, np.ones(5) / 5, mode="same")
+    env = np.minimum(1, t / 0.004) * (np.exp(-t / tau) if tau else np.minimum(1, (d - t) / 0.01))
+    return w * env
+
+
+def tri(f, d):
+    t = t_(d)
+    return (2 * np.abs(2 * ((t * f) % 1.0) - 1) - 1) * np.minimum(1, t / 0.004) * np.minimum(1, (d - t) / 0.015)
+
+
+NOTE = {n: 440 * 2 ** ((i - 9) / 12) for i, n in enumerate("C C# D D# E F F# G G# A A# B".split())}
+
+
+def hz(name):                                    # "A4", "C#5"
+    return NOTE[name[:-1]] * 2 ** (int(name[-1]) - 4)
+
+
 class Mix:
     def __init__(self, dur):
         self.dur = dur
