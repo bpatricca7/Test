@@ -1,26 +1,510 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Hewn design system.
+ * A woodworker's drafting table: warm paper, ink line work, a carpenter-pencil
+ * orange, measurements set in mono like annotations on a shop drawing.
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@theme {
+  --color-paper: #f4efe6;
+  --color-paper-2: #ece5d7;
+  --color-card: #fbf8f2;
+  --color-ink: #17140f;
+  --color-ink-2: #3a352c;
+  --color-mute: #6b6456;
+  --color-line: #ddd4c2;
+  --color-line-2: #c6bba5;
+  --color-blaze: #f0531c;
+  --color-blaze-deep: #b53a0b;
+  --color-blaze-soft: #fbe2d5;
+  --color-night: #14110d;
+  --color-night-2: #1d1914;
+  --color-night-3: #29241d;
+  --color-night-line: #3a332a;
+  --color-sand: #cbc2b0;
+  --color-pass: #2a7449;
+  --color-pass-soft: #dcecdf;
+  --color-warn: #96600e;
+  --color-warn-soft: #f6e7c8;
+  --color-fail: #b82e18;
+  --color-fail-soft: #f8dcd4;
+  --color-info: #35627f;
+  --color-info-soft: #dde8ee;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --font-display: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: rise 0.7s var(--ease-out-quint) both;
+  --animate-fade: fade 0.6s ease both;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-draw: draw 1.2s var(--ease-out-quint) both;
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.35;
+      transform: scale(0.7);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-blaze);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blaze);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  summary {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Display type: Fraunces with its soft, slightly wonky optical size. */
+  .display {
+    font-family: var(--font-display);
+    font-variation-settings:
+      "opsz" 144,
+      "SOFT" 50;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 0.98;
+  }
+  .display-sm {
+    font-family: var(--font-display);
+    font-variation-settings:
+      "opsz" 48,
+      "SOFT" 40;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+  }
+
+  /* Mono annotation, like a note on a shop drawing. */
+  .note {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* Buttons: a flat slab with an ink edge that lifts on hover. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    height: 2.875rem;
+    padding-inline: 1.25rem;
+    border-radius: 0.375rem;
+    border: 1.5px solid var(--color-ink);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    transition:
+      transform 0.18s var(--ease-out-quint),
+      box-shadow 0.18s var(--ease-out-quint),
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+  .btn:hover:not(:disabled) {
+    transform: translate(-1px, -2px);
+    box-shadow: 3px 4px 0 0 var(--color-ink);
+  }
+  .btn:active:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+  }
+  .btn-primary {
+    background: var(--color-blaze);
+    color: var(--color-ink);
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-ink:hover:not(:disabled) {
+    box-shadow: 3px 4px 0 0 var(--color-blaze);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-card);
+  }
+  .btn-sm {
+    height: 2.25rem;
+    padding-inline: 0.85rem;
+    font-size: 0.8125rem;
+  }
+  .btn-lg {
+    height: 3.375rem;
+    padding-inline: 1.6rem;
+    font-size: 1rem;
+  }
+  /* On dark surfaces the edge and shadow flip to paper. */
+  .on-night .btn {
+    border-color: var(--color-paper);
+  }
+  .on-night .btn:hover:not(:disabled) {
+    box-shadow: 3px 4px 0 0 var(--color-paper);
+  }
+  .on-night .btn-primary {
+    border-color: var(--color-blaze);
+  }
+  .on-night .btn-ghost {
+    color: var(--color-paper);
+  }
+  .on-night .btn-ghost:hover:not(:disabled) {
+    background: var(--color-night-3);
+  }
+
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+  }
+  .sheet {
+    background: var(--color-card);
+    border: 1px solid var(--color-line-2);
+    border-radius: 0.375rem;
+    box-shadow:
+      0 1px 0 rgb(23 20 15 / 0.04),
+      0 12px 32px -18px rgb(23 20 15 / 0.28);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 1.625rem;
+    padding-inline: 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-2);
+    background: var(--color-card);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .chip-pass {
+    background: var(--color-pass-soft);
+    border-color: transparent;
+    color: var(--color-pass);
+  }
+  .chip-warn {
+    background: var(--color-warn-soft);
+    border-color: transparent;
+    color: var(--color-warn);
+  }
+  .chip-fail {
+    background: var(--color-fail-soft);
+    border-color: transparent;
+    color: var(--color-fail);
+  }
+  .chip-info {
+    background: var(--color-info-soft);
+    border-color: transparent;
+    color: var(--color-info);
+  }
+
+  /* Graph paper. */
+  .grid-paper {
+    background-image:
+      linear-gradient(to right, rgb(23 20 15 / 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgb(23 20 15 / 0.055) 1px, transparent 1px),
+      linear-gradient(to right, rgb(23 20 15 / 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgb(23 20 15 / 0.03) 1px, transparent 1px);
+    background-size:
+      96px 96px,
+      96px 96px,
+      24px 24px,
+      24px 24px;
+  }
+  .grid-night {
+    background-image:
+      linear-gradient(to right, rgb(244 239 230 / 0.07) 1px, transparent 1px), linear-gradient(to bottom, rgb(244 239 230 / 0.07) 1px, transparent 1px),
+      linear-gradient(to right, rgb(244 239 230 / 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgb(244 239 230 / 0.03) 1px, transparent 1px);
+    background-size:
+      96px 96px,
+      96px 96px,
+      24px 24px,
+      24px 24px;
+  }
+
+  .field {
+    width: 100%;
+    border: 1.5px solid var(--color-line-2);
+    border-radius: 0.375rem;
+    background: var(--color-card);
+    padding: 0.7rem 0.85rem;
+    font-size: 0.9375rem;
+    transition: border-color 0.15s ease;
+  }
+  .field:hover {
+    border-color: var(--color-mute);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgb(240 83 28 / 0.25);
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--color-blaze);
+    transition: color 0.15s ease;
+  }
+  .link:hover {
+    color: var(--color-blaze-deep);
+  }
+
+  /* Long-form pages (terms, privacy). */
+  .prose-hewn h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose-hewn p,
+  .prose-hewn li {
+    color: var(--color-ink-2);
+    line-height: 1.7;
+    margin-bottom: 0.9rem;
+  }
+  .prose-hewn ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .prose-hewn a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-blaze);
+    text-underline-offset: 3px;
+  }
+}
+
+/* A measuring line that sweeps the photo while a plan is being worked on. */
+.scan {
+  background: linear-gradient(to bottom, transparent, rgb(240 83 28 / 0.22) 85%, rgb(240 83 28 / 0.9) 100%);
+  animation: scan 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+@keyframes scan {
+  from {
+    top: -4rem;
+  }
+  to {
+    top: 100%;
+  }
+}
+/* The stage in progress: a bar that fills and refills. */
+.rail-on {
+  position: relative;
+  overflow: hidden;
+}
+.rail-on::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-blaze);
+  transform-origin: left;
+  animation: rail 2.2s var(--ease-out-quint) infinite;
+}
+@keyframes rail {
+  from {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* Range input, styled as a sliding rule. */
+input[type="range"].rule {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1.75rem;
+  background: transparent;
+}
+input[type="range"].rule::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line-2);
+}
+input[type="range"].rule::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line-2);
+}
+input[type="range"].rule::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: -0.5rem;
+  border-radius: 50%;
+  background: var(--color-blaze);
+  border: 2px solid var(--color-ink);
+  transition: transform 0.15s var(--ease-out-quint);
+}
+input[type="range"].rule::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--color-blaze);
+  border: 2px solid var(--color-ink);
+}
+input[type="range"].rule:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.on-night input[type="range"].rule::-webkit-slider-runnable-track {
+  background: var(--color-night-line);
+}
+.on-night input[type="range"].rule::-moz-range-track {
+  background: var(--color-night-line);
+}
+.on-night input[type="range"].rule::-webkit-slider-thumb {
+  border-color: var(--color-paper);
+}
+
+/* The booklet prints as a clean document: no chrome, one step per block. */
+@media print {
+  @page {
+    margin: 14mm 13mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-break {
+    break-before: page;
+  }
+  .print-keep {
+    break-inside: avoid;
+  }
+  .sheet,
+  .card {
+    box-shadow: none !important;
+  }
+  a[href^="http"]::after {
+    content: none;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

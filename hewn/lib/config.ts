@@ -8,7 +8,17 @@ export const BRAND = {
   tagline: "See it. Build it.",
   description:
     "Snap a photo of furniture you love. Hewn designs a look-alike you can build from Home Depot and Lowe's lumber, load-tests it, and hands you the full step-by-step plan.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  /** Shown on the legal pages when set. */
+  contact: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
+};
+
+/** The card shown when a link to the site is shared, for every page without its own. */
+export const SHARE_IMAGE = {
+  url: "/og/home.png",
+  width: 1200,
+  height: 630,
+  alt: "Hewn. See it. Build it. A line drawing of a console table on a dark drafting grid.",
 };
 
 export type TierId = "standard" | "pro" | "max";
@@ -86,6 +96,11 @@ export const FREE_CREDITS = Number(process.env.HEWN_FREE_CREDITS ?? 10);
 
 /** The model behind the designer. */
 export const AI_MODEL = process.env.HEWN_MODEL ?? "gpt-6.3-astra";
+
+/** How the model is named in the interface. */
+export const AI_MODEL_LABEL = "Astra 6.3";
+
+export const EFFORT_LABEL: Record<Tier["effort"], string> = { high: "High", xhigh: "Extra-high", max: "Maximum" };
 
 /** List price of the model in USD per million tokens, for the cost log. */
 export const MODEL_PRICE = { input: 8, cached: 0.4, output: 40 };

@@ -50,6 +50,13 @@ export interface PlanView {
 
 export type PlanCard = Omit<PlanView, "plan" | "hasImage" | "mine">;
 
+export interface LedgerEntry {
+  delta: number;
+  reason: string;
+  planId: string | null;
+  at: string;
+}
+
 export interface MeView {
   /** Null until this browser has a workshop. */
   credits: number | null;

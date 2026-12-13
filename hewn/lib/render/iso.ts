@@ -12,7 +12,8 @@ import { add, cross, dot, partMesh, resolvePart, scale, sub, type RPart, type Ve
  * the server, print crisply, and cost nothing to ship.
  */
 
-export type RenderStyle = "line" | "wood";
+/** "line" is ink on paper; "blueprint" is the same drawing for dark surfaces. */
+export type RenderStyle = "line" | "wood" | "blueprint";
 
 export interface RenderOptions {
   /** Degrees. 0 looks straight at the front; positive swings the camera to the right. */
@@ -294,10 +295,23 @@ export function renderScene(partsIn: Part[] | RPart[], opts: RenderOptions = {})
       const v = (rand(p.id, 1) - 0.5) * 0.07;
       base = base.map((x) => x * (1 + v));
       if (ghost) base = mix(base, [243, 238, 227], 0.62);
+    } else if (style === "blueprint") {
+      base = isFocus ? [150, 62, 30] : ghost ? [33, 29, 24] : [46, 41, 34];
     } else {
       base = isFocus ? [255, 214, 194] : ghost ? [238, 233, 222] : [252, 249, 242];
     }
-    const strokeCol = style === "wood" ? toHex(mix(base, [40, 26, 14], ghost ? 0.3 : 0.62)) : ghost ? "#A8A192" : INK;
+    const strokeCol =
+      style === "wood"
+        ? toHex(mix(base, [40, 26, 14], ghost ? 0.3 : 0.62))
+        : style === "blueprint"
+          ? ghost
+            ? "#6B6354"
+            : isFocus
+              ? "#FF9A6B"
+              : "#E9E1CF"
+          : ghost
+            ? "#A8A192"
+            : INK;
     const sw = style === "wood" ? (isFocus ? 1.5 : 0.9) : isFocus ? 1.7 : ghost ? 0.8 : 1.15;
 
     let bestFace = -1;
@@ -311,7 +325,7 @@ export function renderScene(partsIn: Part[] | RPart[], opts: RenderOptions = {})
     for (const fi of visible) {
       const f = mesh.faces[fi];
       const lit = Math.max(0, dot(f.normal, light));
-      const shade = style === "wood" ? 0.7 + 0.36 * lit : 0.86 + 0.16 * lit;
+      const shade = style === "wood" ? 0.7 + 0.36 * lit : style === "blueprint" ? 0.72 + 0.5 * lit : 0.86 + 0.16 * lit;
       let col = base.map((x) => x * shade);
       if (style === "wood" && !f.grain && !premade) col = col.map((x) => x * 0.9); // end grain reads darker
       const poly = f.idx.map((vi) => q[vi]);

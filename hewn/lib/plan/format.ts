@@ -34,7 +34,10 @@ export function feetInches(value: number): string {
 export const money = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n >= 100 ? 0 : 2 });
 
-export const round = (n: number, places = 2) => {
+/** Whole dollars, for estimates where cents would be false precision. */
+export const usd = (n: number) => `$${Math.max(1, Math.round(n)).toLocaleString("en-US")}`;
+
+export const round =(n: number, places = 2) => {
   const f = 10 ** places;
   return Math.round(n * f) / f;
 };

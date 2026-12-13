@@ -23,7 +23,18 @@ export interface Account {
   created_at: string;
 }
 
-const secret = () => process.env.HEWN_SECRET ?? "hewn-development-secret-change-me";
+/**
+ * Signs recovery keys and the ids sent to third parties. The fallback is published in this
+ * repository, so a production site holding live payment or model keys refuses to run on it.
+ */
+function secret(): string {
+  const set = process.env.HEWN_SECRET;
+  if (set) return set;
+  if (process.env.NODE_ENV === "production" && (process.env.STRIPE_SECRET_KEY || process.env.OPENAI_API_KEY)) {
+    throw new Error("HEWN_SECRET is not set. Give it a long random value before running with live keys.");
+  }
+  return "hewn-development-secret-change-me";
+}
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 /** Opaque, stable id for a workshop that is safe to send to third parties. */
