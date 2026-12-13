@@ -3,7 +3,7 @@ import { buildPlan, isPlan } from "../lib/plan/build";
 import { SAMPLES } from "../lib/samples";
 import { renderScene, sceneToSvg } from "../lib/render/iso";
 
-const out = process.argv[2] ?? "/tmp/claude-0/s/452121970122/scratchpad/render";
+const out = process.argv[2] ?? "render-out";
 mkdirSync(out, { recursive: true });
 const cells: string[] = [];
 for (const [slug, fn] of Object.entries(SAMPLES)) {

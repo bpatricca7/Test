@@ -1,4 +1,4 @@
-import { analyze, feedbackFor } from "../lib/physics/analyze";
+import { analyze } from "../lib/physics/analyze";
 import * as S from "../lib/samples";
 
 const only = process.argv[2];
