@@ -71,6 +71,7 @@ Copy `.env.example` to `.env.local`.
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Shown on the Terms and Privacy pages. |
 | `HEWN_FREE_CREDITS` | Credits a new workshop starts with. Default 10; 0 turns the free plan off. |
 | `HEWN_DEMO`, `HEWN_DEMO_DELAY_MS` | Force demo mode, and set its pacing. |
+| `HEWN_NOINDEX` | Set to `1` on a preview or demo deployment to keep it out of search engines. Read at **build** time. |
 | `HEWN_SWEEPER` | Set to `0` to stop the background pass that keeps unfinished plans moving. |
 
 ## Going live

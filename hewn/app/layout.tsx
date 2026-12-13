@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   },
   description: BRAND.description,
   applicationName: BRAND.name,
+  // A preview or demo deployment can ask search engines to leave it out.
+  ...(process.env.HEWN_NOINDEX === "1" ? { robots: { index: false, follow: false } } : {}),
   keywords: [
     "DIY furniture plans",
     "woodworking plans from a photo",
