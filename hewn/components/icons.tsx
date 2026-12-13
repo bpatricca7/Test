@@ -131,3 +131,15 @@ export const Copy = (p: P) => (
     <path d="M15.5 8.5v-4h-11v11h4" />
   </svg>
 );
+export const Pencil = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m4 20 1-4.5L15.5 5 19 8.5 8.5 19 4 20ZM13.5 7 17 10.5" />
+  </svg>
+);
+export const Sliders = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+    <circle cx="15" cy="7" r="2" />
+    <circle cx="9" cy="17" r="2" />
+  </svg>
+);

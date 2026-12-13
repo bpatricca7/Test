@@ -28,11 +28,25 @@ const SECTIONS = [
 
 const dim = (v: number) => `${frac(v)}″`;
 
-export function Booklet({ plan, photoUrl, actions, banner }: { plan: Plan; photoUrl?: string | null; actions?: ReactNode; banner?: ReactNode }) {
+export function Booklet({
+  plan,
+  photoUrl,
+  actions,
+  banner,
+  lead,
+}: {
+  plan: Plan;
+  photoUrl?: string | null;
+  actions?: ReactNode;
+  banner?: ReactNode;
+  /** Shown between the cover and the sheets, for something about this particular copy of the plan. */
+  lead?: ReactNode;
+}) {
   const d = plan.design;
   return (
     <article className="pb-24">
       <Cover plan={plan} photoUrl={photoUrl} actions={actions} banner={banner} />
+      {lead}
 
       <div className="wrap mt-10 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <aside className="no-print hidden lg:block">

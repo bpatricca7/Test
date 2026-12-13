@@ -3,11 +3,14 @@ import { nanoid } from "nanoid";
 import type { TierId } from "../config";
 import { one, query } from "../db";
 import type { Plan } from "../plan/build";
+import type { PlanFacts } from "../plan/facts";
 import type { Design } from "../plan/schema";
-import type { ProgressView } from "../types";
+import type { PlanSource, ProgressView } from "../types";
 
 /**
- * Plan records: one row per generation, from upload to finished booklet.
+ * Plan records: one row per generation, from request to finished booklet.
+ * A plan starts from a photo, from a description in words, or as a change to
+ * an earlier plan (which is left as it was).
  *
  * `progress` is what the person watching sees. `state` is the generation job's
  * private bookkeeping (which model response it is waiting on, which round it
@@ -33,6 +36,8 @@ export interface JobState {
   best: { design: Design; score: number } | null;
   /** Last submitted design and the engine's reply, for rebuilding the conversation if the chain is lost. */
   last: { design: string; feedback: string } | null;
+  /** For a change: the accepted design being changed, as JSON. */
+  base?: string | null;
 }
 
 export interface Usage {
@@ -49,7 +54,11 @@ export interface PlanRow {
   account_id: string;
   status: PlanStatus;
   tier: TierId;
+  source: PlanSource;
   notes: string;
+  brief: string;
+  change: string;
+  parent_id: string | null;
   image_mime: string | null;
   title: string | null;
   category: string | null;
@@ -66,43 +75,72 @@ export interface PlanRow {
   updated_at: Date | string;
 }
 
-const COLS = `id, account_id, status, tier, notes, image_mime, title, category, progress, state, plan, usage, error, credits, refunded, is_public, demo, created_at, updated_at`;
-const SUMMARY = `id, account_id, status, tier, title, category, progress, error, credits, refunded, is_public, demo, created_at, updated_at`;
+const COLS = `id, account_id, status, tier, source, notes, brief, change, parent_id, image_mime, title, category, progress, state, plan, usage, error, credits, refunded, is_public, demo, created_at, updated_at`;
+const SUMMARY = `id, account_id, status, tier, source, title, category, progress, error, credits, refunded, is_public, demo, created_at, updated_at`;
 const JSON_FIELDS = new Set(["progress", "state", "plan", "usage"]);
 
 export const newPlanId = () => nanoid(14);
+
+const RECEIVED: Record<PlanSource, string> = { photo: "Photo received", words: "Description received", change: "Change received" };
 
 export async function createPlan(input: {
   id: string;
   accountId: string;
   tier: TierId;
   rounds: number;
-  notes: string;
-  image: string;
-  mime: string;
   credits: number;
   demo: boolean;
+  source?: PlanSource;
+  notes?: string;
+  /** The uploaded photo, base64. A change carries its parent's photo along. */
+  image?: string | null;
+  mime?: string | null;
+  /** The description, for a plan made from words. */
+  brief?: string;
+  /** For a change: what was asked, the plan it was asked of, and that plan's accepted design. */
+  change?: string;
+  parentId?: string | null;
+  base?: Design | null;
+  before?: PlanFacts | null;
 }): Promise<void> {
+  const source = input.source ?? "photo";
   const progress: Progress = {
     stage: "queued",
     round: 0,
     rounds: input.rounds,
     subject: null,
-    log: [{ at: new Date().toISOString(), kind: "info", text: "Photo received" }],
+    log: [{ at: new Date().toISOString(), kind: "info", text: RECEIVED[source] }],
     reports: [],
+    before: input.before ?? null,
   };
-  const state: JobState = { phase: "triage", round: 0, responseId: null, startedAt: 0, checkedAt: 0, errors: 0, polishing: false, best: null, last: null };
+  const state: JobState = {
+    // A change starts from a design that is already known to be furniture, so there is nothing to screen.
+    phase: source === "change" ? "design" : "triage",
+    round: 0,
+    responseId: null,
+    startedAt: 0,
+    checkedAt: 0,
+    errors: 0,
+    polishing: false,
+    best: null,
+    last: null,
+    base: input.base ? JSON.stringify(input.base) : null,
+  };
   const usage: Usage = { calls: 0, input: 0, cached: 0, output: 0, reasoning: 0, cost: 0 };
   await query(
-    `INSERT INTO plans (id, account_id, status, tier, notes, image, image_mime, progress, state, usage, credits, demo)
-     VALUES ($1, $2, 'running', $3, $4, $5, $6, $7::text::jsonb, $8::text::jsonb, $9::text::jsonb, $10, $11)`,
+    `INSERT INTO plans (id, account_id, status, tier, source, notes, brief, change, parent_id, image, image_mime, progress, state, usage, credits, demo)
+     VALUES ($1, $2, 'running', $3, $4, $5, $6, $7, $8, $9, $10, $11::text::jsonb, $12::text::jsonb, $13::text::jsonb, $14, $15)`,
     [
       input.id,
       input.accountId,
       input.tier,
-      input.notes,
-      input.image,
-      input.mime,
+      source,
+      input.notes ?? "",
+      input.brief ?? "",
+      input.change ?? "",
+      input.parentId ?? null,
+      input.image ?? null,
+      input.image ? (input.mime ?? "image/jpeg") : null,
       JSON.stringify(progress),
       JSON.stringify(state),
       JSON.stringify(usage),
@@ -116,7 +154,7 @@ export const getPlan = (id: string) => one<PlanRow>(`SELECT ${COLS} FROM plans W
 
 export const planImage = (id: string) => one<{ image: string | null; image_mime: string | null }>(`SELECT image, image_mime FROM plans WHERE id = $1`, [id]);
 
-export type PlanSummary = Omit<PlanRow, "plan" | "state" | "usage" | "notes" | "image_mime">;
+export type PlanSummary = Omit<PlanRow, "plan" | "state" | "usage" | "notes" | "brief" | "change" | "parent_id" | "image_mime">;
 
 export const listPlans = (accountId: string) =>
   query<PlanSummary>(`SELECT ${SUMMARY} FROM plans WHERE account_id = $1 ORDER BY created_at DESC LIMIT 60`, [accountId]);

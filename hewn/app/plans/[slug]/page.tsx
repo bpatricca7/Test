@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Booklet } from "@/components/Booklet";
+import { ChangeBox } from "@/components/ChangeBox";
+import { Sliders } from "@/components/icons";
 import { JsonLd } from "@/components/JsonLd";
 import { CopyLinkButton, PrintButton, StartOwnButton } from "@/components/PlanActions";
 import { BRAND } from "@/lib/config";
@@ -79,11 +81,17 @@ export default async function SamplePlanPage({ params }: PageProps<"/plans/[slug
         actions={
           <>
             <PrintButton />
+            <a href="#change" className="btn btn-ghost">
+              <Sliders className="h-4 w-4" /> Change this plan
+            </a>
             <CopyLinkButton />
             <StartOwnButton />
           </>
         }
       />
+      <div className="-mt-8">
+        <ChangeBox target={{ kind: "library", slug }} />
+      </div>
     </>
   );
 }

@@ -7,6 +7,14 @@ export const FAQ: { q: string; a: string }[] = [
     a: "Close in proportion, lines and finish, built from boards and hardware a home centre sells. It will not reproduce custom castings, veneers or proprietary hardware. Every booklet has a section that lists what makes the original recognisable, how each detail is matched, and where the build honestly differs.",
   },
   {
+    q: "Do I need a photo?",
+    a: "No. In the studio you can describe the piece in words instead: what it is, roughly how big, and the wood, colour or style you want. The designer fills in what you leave open and the booklet says where it chose for you.",
+  },
+  {
+    q: "Can I change a plan after it is made?",
+    a: `Yes. Open the plan and say what to change: make it longer, use oak, add a shelf, paint it white. The designer reworks that design, the engine tests it again, and you get a new booklet with its own cut list and shopping list. A change costs about half of a new plan (${TIERS.standard.changeCredits} credits at Standard), and the plan you started from is kept. Free library plans can be changed the same way.`,
+  },
+  {
     q: "Is this a copy of the store's design?",
     a: "No. Hewn writes an original look-alike plan for you to build for personal use, with its own dimensions and joinery worked out for off-the-shelf lumber. It does not reproduce a brand's drawings, product names or logos.",
   },
@@ -20,7 +28,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What tools do I need?",
-    a: "Most plans need a saw, a drill/driver, a pocket-hole jig, clamps and a sander. The designer favours joints a home shop can make, and every booklet lists its tools on the first sheet. If you only own certain tools, say so in the notes when you upload.",
+    a: "Most plans need a saw, a drill/driver, a pocket-hole jig, clamps and a sander. The designer favours joints a home shop can make, and every booklet lists its tools on the first sheet. If you only own certain tools, say so in the notes when you upload, or in your description.",
   },
   {
     q: "What does a plan cost?",
@@ -28,7 +36,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What if the design cannot pass the checks?",
-    a: "You get every credit back automatically. The same goes for a photo that turns out not to be furniture, or a piece that cannot sensibly be built from lumber.",
+    a: "You get every credit back automatically. The same goes for a photo or description that turns out not to be furniture, a piece that cannot sensibly be built from lumber, and a change that cannot be made to work.",
   },
   {
     q: "Do I need an account?",

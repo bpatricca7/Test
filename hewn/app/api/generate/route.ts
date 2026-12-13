@@ -1,10 +1,7 @@
-import { after } from "next/server";
-import { isDemo } from "@/lib/ai/client";
-import { tick } from "@/lib/ai/pipeline";
-import { LIMITS, TIERS, type TierId } from "@/lib/config";
-import { debit, ensureAccount, grant } from "@/lib/server/accounts";
-import { json, problem, sameOrigin } from "@/lib/server/http";
-import { createPlan, newPlanId, runningCount } from "@/lib/server/plans";
+import { LIMITS, tierOf } from "@/lib/config";
+import { ensureAccount } from "@/lib/server/accounts";
+import { problem, sameOrigin } from "@/lib/server/http";
+import { launch } from "@/lib/server/launch";
 
 /** Identify an image by its leading bytes; the browser's stated type is not trusted. */
 function sniff(bytes: Uint8Array): string | null {
@@ -16,9 +13,8 @@ function sniff(bytes: Uint8Array): string | null {
 }
 
 /**
- * Start a plan: photo + tier (+ notes) in, plan id out.
- * Credits are taken here in one atomic statement and returned automatically
- * if the run ends without a plan.
+ * Start a plan from a photo (+ notes) or from a description in words.
+ * Tier in, plan id out.
  */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return problem(403, "Cross-site request refused.");
@@ -26,11 +22,19 @@ export async function POST(req: Request) {
   if (length > LIMITS.maxImageBytes + 64 * 1024) return problem(413, "That photo is too large. Try one under 6 MB.");
 
   const form = await req.formData().catch(() => null);
-  if (!form) return problem(400, "Send the photo as a form upload.");
-  const file = form.get("image");
-  const tier = TIERS[String(form.get("tier") ?? "standard") as TierId];
-  const notes = String(form.get("notes") ?? "").slice(0, LIMITS.maxNotes);
+  if (!form) return problem(400, "Send the request as a form upload.");
+  const tier = tierOf(form.get("tier") ?? "standard");
   if (!tier) return problem(400, "Unknown plan tier.");
+  const what = `A ${tier.name} plan`;
+
+  if (form.get("mode") === "words") {
+    const brief = String(form.get("brief") ?? "").trim().slice(0, LIMITS.maxBrief);
+    if (brief.length < LIMITS.minBrief) return problem(400, "Describe the piece in a sentence or two: what it is, roughly how big, and the look you want.");
+    return launch(await ensureAccount(), what, tier.credits, "plan", { source: "words", tier: tier.id, rounds: tier.rounds, brief });
+  }
+
+  const file = form.get("image");
+  const notes = String(form.get("notes") ?? "").slice(0, LIMITS.maxNotes);
   if (!(file instanceof File) || file.size === 0) return problem(400, "Add a photo of the furniture.");
   if (file.size > LIMITS.maxImageBytes) return problem(413, "That photo is too large. Try one under 6 MB.");
 
@@ -38,32 +42,12 @@ export async function POST(req: Request) {
   const mime = sniff(bytes);
   if (!mime) return problem(415, "Use a JPEG, PNG or WebP photo.");
 
-  const account = await ensureAccount();
-  if ((await runningCount(account.id)) >= LIMITS.concurrent) {
-    return problem(429, "You already have plans in progress. Let one finish first.", "busy");
-  }
-
-  const id = newPlanId();
-  if (!(await debit(account.id, tier.credits, "plan", id))) {
-    return problem(402, `A ${tier.name} plan takes ${tier.credits} credits and you have ${account.credits}.`, "credits");
-  }
-  try {
-    await createPlan({
-      id,
-      accountId: account.id,
-      tier: tier.id,
-      rounds: tier.rounds,
-      notes,
-      image: Buffer.from(bytes).toString("base64"),
-      mime,
-      credits: tier.credits,
-      demo: isDemo(),
-    });
-  } catch (err) {
-    await grant(account.id, tier.credits, "refund", id);
-    throw err;
-  }
-  // Get the run moving without making the upload wait on the model.
-  after(() => tick(id));
-  return json({ id });
+  return launch(await ensureAccount(), what, tier.credits, "plan", {
+    source: "photo",
+    tier: tier.id,
+    rounds: tier.rounds,
+    notes,
+    image: Buffer.from(bytes).toString("base64"),
+    mime,
+  });
 }

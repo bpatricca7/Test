@@ -7,7 +7,7 @@ import { AI_MODEL_LABEL, BRAND, EFFORT_LABEL, FREE_CREDITS, PACKS, TIER_LIST, do
 
 export const metadata: Metadata = {
   title: "Pricing: pay per plan with credits",
-  description: `Furniture build plans from a photo, paid for with credits. Packs from ${dollars(PACKS[0].price)}. No subscription, credits never expire, and failed designs are refunded automatically.`,
+  description: `Furniture build plans from a photo or a description, paid for with credits. Packs from ${dollars(PACKS[0].price)}. No subscription, credits never expire, and failed designs are refunded automatically.`,
   alternates: { canonical: "/pricing" },
 };
 
@@ -32,8 +32,12 @@ const QUESTIONS = [
     a: "Standard handles tables, benches, shelves and simple cases well. Pick Pro for cabinets, beds and anything with drawers or doors. Max is for complicated or statement pieces where you want the designer to keep working until every detail holds up.",
   },
   {
+    q: "What does changing a plan cost?",
+    a: `About half of a new plan: ${TIER_LIST.map((t) => `${t.changeCredits} credits at ${t.name}`).join(", ")}. The designer reworks the plan you already have and the engine tests it again. The plan you started from is kept.`,
+  },
+  {
     q: "What happens if a design fails?",
-    a: "If the designer cannot get a design past the structural engine in the rounds its tier allows, or the photo is not furniture, the credits go straight back to your workshop. You do not have to ask.",
+    a: "If the designer cannot get a design past the structural engine in the rounds its tier allows, or the photo or description is not furniture, the credits go straight back to your workshop. The same goes for a change that cannot be built. You do not have to ask.",
   },
   {
     q: "Do I need an account to buy?",
@@ -48,7 +52,7 @@ export default function PricingPage() {
     "@context": "https://schema.org",
     "@type": "Product",
     name: `${BRAND.name} plan credits`,
-    description: "Credits used to generate furniture build plans from a photo.",
+    description: "Credits used to generate furniture build plans from a photo or a description.",
     offers: PACKS.map((p) => ({
       "@type": "Offer",
       name: `${p.name}: ${p.credits} credits`,
@@ -99,12 +103,13 @@ export default function PricingPage() {
           </p>
 
           <div className="card mt-10 overflow-x-auto">
-            <table className="w-full min-w-[44rem] text-left">
+            <table className="w-full min-w-[50rem] text-left">
               <thead>
                 <tr className="note border-b border-line bg-paper-2/50 text-mute">
                   <th className="px-6 py-4 font-medium">Tier</th>
-                  <th className="px-4 py-4 font-medium">Credits</th>
+                  <th className="px-4 py-4 font-medium">New plan</th>
                   <th className="px-4 py-4 font-medium">About</th>
+                  <th className="px-4 py-4 font-medium">Change a plan</th>
                   <th className="px-4 py-4 font-medium">Reasoning</th>
                   <th className="px-4 py-4 font-medium">Design rounds</th>
                   <th className="px-4 py-4 font-medium">Typical wait</th>
@@ -121,6 +126,7 @@ export default function PricingPage() {
                     <td className="num whitespace-nowrap px-4 py-5 text-sm text-ink-2">
                       {dollars(Math.round(low * t.credits))}–{dollars(Math.round(high * t.credits))}
                     </td>
+                    <td className="num px-4 py-5 text-lg font-semibold">{t.changeCredits}</td>
                     <td className="px-4 py-5 text-sm">{EFFORT_LABEL[t.effort]}</td>
                     <td className="px-4 py-5 text-sm">Up to {t.rounds}</td>
                     <td className="num whitespace-nowrap px-4 py-5 text-sm">{t.eta}</td>
@@ -168,7 +174,7 @@ export default function PricingPage() {
             <p className="mt-2 max-w-xl text-sand">
               {FREE_CREDITS > 0
                 ? `A new workshop starts with ${FREE_CREDITS} credits, enough for a Standard plan. No account, no card.`
-                : "Upload a photo and pick a tier. No account needed."}
+                : "Upload a photo or describe the piece, then pick a tier. No account needed."}
             </p>
           </div>
           <Link href="/studio" className="btn btn-primary btn-lg shrink-0">

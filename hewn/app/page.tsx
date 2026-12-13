@@ -9,7 +9,7 @@ import { SampleCard } from "@/components/SampleCard";
 import { SceneSvg } from "@/components/SceneSvg";
 import { ScoreDial } from "@/components/ScoreDial";
 import { Viewer } from "@/components/Viewer";
-import { ArrowRight, ArrowUpRight, Camera, Check, Cross } from "@/components/icons";
+import { ArrowRight, ArrowUpRight, Camera, Check, Cross, Pencil, Sliders } from "@/components/icons";
 import { AI_MODEL_LABEL, BRAND, EFFORT_LABEL, FREE_CREDITS, PACKS, SHARE_IMAGE, TIER_LIST, dollars } from "@/lib/config";
 import { FAQ } from "@/lib/content/faq";
 import { analyze } from "@/lib/physics/analyze";
@@ -25,6 +25,12 @@ export const metadata: Metadata = {
 };
 
 const HERO = "slatted-oak-console-table";
+
+const WAYS = [
+  { icon: Camera, title: "From a photo", text: "A store listing, a showroom floor, a screenshot from your phone.", href: "/studio" },
+  { icon: Pencil, title: "From words", text: "No photo? Describe it: \u201ca 60 in. farmhouse bench, painted white.\u201d", href: "/studio?from=words" },
+  { icon: Sliders, title: "Change a plan", text: "Want it longer, in oak, with a shelf? Say so. It is redesigned and load-tested again.", href: "/studio?from=change" },
+];
 
 const CHECKED = [
   "Shelf sag",
@@ -124,8 +130,8 @@ export default function HomePage() {
                 <span className="text-blaze">Build it.</span>
               </h1>
               <p className="mt-7 max-w-xl animate-rise text-lg leading-relaxed text-sand [animation-delay:140ms] sm:text-xl">
-                Snap a photo of any furniture you love. Hewn designs a look-alike you can build from Home Depot and Lowe&rsquo;s lumber, load-tests it in
-                3D, and hands you the step-by-step booklet.
+                Snap a photo of any furniture you love, or describe it in a sentence. Hewn designs a look-alike you can build from Home Depot and
+                Lowe&rsquo;s lumber, load-tests it in 3D, and hands you the step-by-step booklet.
               </p>
               <div className="mt-9 flex animate-rise flex-wrap gap-3 [animation-delay:220ms]">
                 <Link href="/studio" className="btn btn-primary btn-lg">
@@ -237,7 +243,7 @@ export default function HomePage() {
                 <h3 className="display-sm mt-2 text-2xl">Snap it</h3>
                 <p className="mt-3 leading-relaxed text-ink-2">
                   Upload a photo or a screenshot: a store listing, a showroom floor, a friend&rsquo;s living room. Add notes like &ldquo;make it 60 inches
-                  wide&rdquo; or &ldquo;pine, I only own a circular saw.&rdquo;
+                  wide&rdquo; or &ldquo;pine, I only own a circular saw.&rdquo; No photo? Describe the piece instead.
                 </p>
               </div>
             </li>
@@ -296,6 +302,26 @@ export default function HomePage() {
               </div>
             </li>
           </ol>
+
+          <p className="note mt-12 text-mute">Three ways in</p>
+          <ul className="mt-4 grid gap-px overflow-hidden rounded-lg border border-line-2 bg-line-2 sm:grid-cols-3">
+            {WAYS.map((w) => (
+              <li key={w.title} className="flex">
+                <Link href={w.href} className="group flex flex-1 items-start gap-4 bg-card p-5 transition-colors hover:bg-paper">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper-2 text-ink-2 transition-colors group-hover:bg-blaze group-hover:text-ink">
+                    <w.icon className="h-5 w-5" />
+                  </span>
+                  <span>
+                    <span className="flex items-center gap-2 font-semibold">
+                      {w.title}
+                      <ArrowRight className="h-4 w-4 text-mute transition-transform group-hover:translate-x-1 group-hover:text-ink" />
+                    </span>
+                    <span className="mt-1 block text-sm leading-relaxed text-ink-2">{w.text}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

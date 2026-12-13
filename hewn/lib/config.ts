@@ -7,7 +7,7 @@ export const BRAND = {
   name: "Hewn",
   tagline: "See it. Build it.",
   description:
-    "Snap a photo of furniture you love. Hewn designs a look-alike you can build from Home Depot and Lowe's lumber, load-tests it, and hands you the full step-by-step plan.",
+    "Snap a photo of furniture you love, or describe it in words. Hewn designs a look-alike you can build from Home Depot and Lowe's lumber, load-tests it, and hands you the full step-by-step plan.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   /** Shown on the legal pages when set. */
   contact: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
@@ -31,6 +31,9 @@ export interface Tier {
   credits: number;
   /** Design attempts allowed before giving up (each is checked by the physics engine). */
   rounds: number;
+  /** Credits to change a finished plan at this tier, and the attempts that buys. */
+  changeCredits: number;
+  changeRounds: number;
   maxOutputTokens: number;
   blurb: string;
   bestFor: string;
@@ -44,6 +47,8 @@ export const TIERS: Record<TierId, Tier> = {
     effort: "high",
     credits: 10,
     rounds: 3,
+    changeCredits: 5,
+    changeRounds: 3,
     maxOutputTokens: 64_000,
     blurb: "Deep reasoning. Great for tables, benches, shelves and simple cases.",
     bestFor: "Straightforward pieces",
@@ -55,6 +60,8 @@ export const TIERS: Record<TierId, Tier> = {
     effort: "xhigh",
     credits: 20,
     rounds: 4,
+    changeCredits: 10,
+    changeRounds: 3,
     maxOutputTokens: 100_000,
     blurb: "Extra-high reasoning for closer look-alikes and trickier joinery.",
     bestFor: "Cabinets, beds, detailed pieces",
@@ -66,6 +73,8 @@ export const TIERS: Record<TierId, Tier> = {
     effort: "max",
     credits: 45,
     rounds: 5,
+    changeCredits: 20,
+    changeRounds: 3,
     maxOutputTokens: 128_000,
     blurb: "Maximum reasoning. The model works the design until every detail holds up.",
     bestFor: "Complex or statement pieces",
@@ -74,6 +83,9 @@ export const TIERS: Record<TierId, Tier> = {
 };
 
 export const TIER_LIST: Tier[] = [TIERS.standard, TIERS.pro, TIERS.max];
+
+/** Look a tier up by an id that came from a request. */
+export const tierOf = (id: unknown): Tier | null => (typeof id === "string" && Object.hasOwn(TIERS, id) ? TIERS[id as TierId] : null);
 
 export interface Pack {
   id: string;
@@ -108,6 +120,12 @@ export const MODEL_PRICE = { input: 8, cached: 0.4, output: 40 };
 export const LIMITS = {
   maxImageBytes: 6 * 1024 * 1024,
   maxNotes: 600,
+  /** A plan described in words instead of a photo. */
+  minBrief: 12,
+  maxBrief: 1200,
+  /** A change asked of a finished plan. */
+  minChange: 4,
+  maxChange: 600,
   /** Plans one workshop may have in progress at once. */
   concurrent: 2,
   /** New workshops (free credits) per network address per 30 days. */

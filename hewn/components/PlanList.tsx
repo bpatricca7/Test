@@ -9,6 +9,8 @@ import { ArrowRight, Trash } from "./icons";
 
 /** The visitor's own plans, newest first. Renders nothing until there is one, unless `empty` is given. */
 
+const STARTING = { photo: "Reading the photo", words: "Reading the description", change: "Reworking the design" } as const;
+
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 function Status({ p }: { p: PlanCard }) {
@@ -72,15 +74,16 @@ export function PlanList({ heading, empty, allowDelete = false }: { heading: str
             </div>
             <Link href={`/plan/${p.id}`} className="mt-4 block after:absolute after:inset-0">
               <span className="display-sm block text-xl leading-tight">
-                {p.title ?? (p.status === "running" ? (p.progress.subject ? titleCase(p.progress.subject) : "Designing…") : "Untitled plan")}
+                {p.title ?? (p.status === "running" ? (p.progress.subject ? titleCase(p.progress.subject) : "Designing…") : p.source === "change" ? "Change to a plan" : "Untitled plan")}
               </span>
             </Link>
             <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-mute">
-              {p.status === "failed" ? (p.error ?? "This run did not produce a plan.") : p.category ? titleCase(p.category) : "Reading the photo"}
+              {p.status === "failed" ? (p.error ?? "This run did not produce a plan.") : p.category ? titleCase(p.category) : STARTING[p.source]}
             </p>
             <div className="mt-auto flex items-center justify-between pt-5">
               <span className="note text-mute">
-                {TIERS[p.tier].name} · {p.credits} credits
+                {TIERS[p.tier].name}
+                {p.source === "change" ? " change" : p.source === "words" ? " · from words" : ""} · {p.credits} credits
               </span>
               <span className="flex items-center gap-2">
                 {allowDelete && p.status !== "running" ? (

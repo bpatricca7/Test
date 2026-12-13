@@ -46,7 +46,11 @@ const SCHEMA = [
     account_id text NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     status text NOT NULL,
     tier text NOT NULL,
+    source text NOT NULL DEFAULT 'photo',
     notes text NOT NULL DEFAULT '',
+    brief text NOT NULL DEFAULT '',
+    change text NOT NULL DEFAULT '',
+    parent_id text,
     image text,
     image_mime text,
     title text,
@@ -65,6 +69,11 @@ const SCHEMA = [
     updated_at timestamptz NOT NULL DEFAULT now()
   )`,
   `CREATE INDEX IF NOT EXISTS plans_account ON plans (account_id, created_at DESC)`,
+  // Added after the first release; existing databases pick these up on start.
+  `ALTER TABLE plans ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'photo'`,
+  `ALTER TABLE plans ADD COLUMN IF NOT EXISTS brief text NOT NULL DEFAULT ''`,
+  `ALTER TABLE plans ADD COLUMN IF NOT EXISTS change text NOT NULL DEFAULT ''`,
+  `ALTER TABLE plans ADD COLUMN IF NOT EXISTS parent_id text`,
 ];
 
 async function connect(): Promise<Driver> {

@@ -12,7 +12,7 @@ export async function GET() {
     delta: r.delta,
     reason: r.reason,
     // Only plan ids are useful to the browser; payment references stay on the server.
-    planId: r.reason === "plan" || r.reason === "refund" ? r.ref : null,
+    planId: r.reason === "plan" || r.reason === "change" || r.reason === "refund" ? r.ref : null,
     at: iso(r.created_at),
   }));
   return json({ entries });

@@ -1,6 +1,6 @@
 # Hewn
 
-**See it. Build it.** Upload a photo of furniture you like and get back a plan you can build: a look-alike design sized for lumber sold at Home Depot and Lowe's, a shopping list linked to both stores, a cut list, and a step-by-step booklet with a drawing for every step.
+**See it. Build it.** Upload a photo of furniture you like, or describe it in words, and get back a plan you can build: a look-alike design sized for lumber sold at Home Depot and Lowe's, a shopping list linked to both stores, a cut list, and a step-by-step booklet with a drawing for every step.
 
 The part that makes it more than a chatbot: every design is assembled as a 3D model and run through a structural engine before anyone sees it. If a shelf would sag, a frame would wobble or a solid top would crack with the seasons, the design goes back to the model with the numbers, and it tries again.
 
@@ -19,6 +19,18 @@ photo ─► screening ─► designer model ─► structural engine ─► boo
 5. **Booklet.** An accepted design becomes a plan: cut list with board layouts, shopping list, steps and drawings. If no design passes, the credits are refunded automatically.
 
 The job is a small state machine stored with the plan, so it survives restarts and closed tabs.
+
+## Three ways to start
+
+The studio follows the same three ways in as Brickoodle's builder.
+
+| Way | What the person gives | What happens |
+| --- | --- | --- |
+| From a photo | One photo, optional notes | Screening, then the design loop above |
+| From words | A description, 12 to 1,200 characters | The description is screened as text, then the same design loop |
+| Change a plan | One sentence about a finished plan, or a library plan | No screening. The designer gets the accepted design and the change, and the engine tests the result |
+
+A change never alters the plan it was asked of. It arrives as a new plan with its own booklet and a before-and-after summary, and it can be changed again. A "change" that hands back the same parts, joints and finish is sent back to the designer as not done. If the change cannot be built or never passes, the credits are refunded.
 
 ## What the engine checks
 
@@ -42,7 +54,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. With no settings at all the site runs in **demo mode**: the library plans stand in for the model (including a flawed first draft that the engine sends back), and credit packs add free play credits. Nothing is charged and nothing leaves the machine.
+Open http://localhost:3000. With no settings at all the site runs in **demo mode**: the library plans stand in for the model (including a flawed first draft that the engine sends back), and credit packs add free play credits. Nothing is charged and nothing leaves the machine. Demo mode does not read the photo or the description, and it does not apply a change: a change run replays the same plan and says so.
 
 ## Settings
 
@@ -67,19 +79,21 @@ Copy `.env.example` to `.env.local`.
 2. Set `NEXT_PUBLIC_SITE_URL` before building. On Railway and Vercel the platform's own domain is used when it is unset; set it yourself once a custom domain is attached.
 3. In Stripe, add a webhook endpoint at `/api/stripe/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`, and set both Stripe variables. Credits are granted by the webhook, never by the redirect back to the site.
 4. Read `app/terms` and `app/privacy`. They describe what the code does, in plain language, but they are starter text and need a legal review.
-5. Run one plan on each tier and adjust the "typical wait" figures in `lib/config.ts` to what you measure.
+5. Run one plan and one change on each tier. Adjust the "typical wait" figures in `lib/config.ts` to what you measure, and check the model cost in the server log (`[hewn] plan … done … $x.xx`) against what the credits bring in.
 
-Photos and design conversations are sent to OpenAI and stored there (`store: true`), which is what lets a design be revised across rounds.
+Photos, descriptions, requested changes and design conversations are sent to OpenAI and stored there (`store: true`), which is what lets a design be revised across rounds.
 
 ## Credits and pricing
 
 Everything is in `lib/config.ts`.
 
-| Tier | Reasoning effort | Credits | Design rounds |
-| --- | --- | --- | --- |
-| Standard | `high` | 10 | up to 3 |
-| Pro | `xhigh` | 20 | up to 4 |
-| Max | `max` | 45 | up to 5 |
+| Tier | Reasoning effort | New plan | Design rounds | Change a plan | Change rounds |
+| --- | --- | --- | --- | --- | --- |
+| Standard | `high` | 10 credits | up to 3 | 5 credits | up to 3 |
+| Pro | `xhigh` | 20 credits | up to 4 | 10 credits | up to 3 |
+| Max | `max` | 45 credits | up to 5 | 20 credits | up to 3 |
+
+Credits are taken when a run starts and returned in full if it ends without a plan. A change is priced at about half of a new plan; that ratio is a product choice, not a measured cost, since a change round costs about as much to run as a design round.
 
 Packs: 30 credits for $12, 80 for $29, 200 for $64. A workshop is an anonymous account kept in a cookie; its recovery key opens it on another device. Free starting credits are limited per network address, and every free plan costs real model spend.
 
@@ -93,7 +107,7 @@ Hewn is not affiliated with The Home Depot or Lowe's.
 
 ```
 app/                 pages and API routes
-components/          interface: studio, booklet, 3D viewer, playground
+components/          interface: studio, change box, booklet, 3D viewer, playground
 lib/ai/              prompt, model client, generation job
 lib/physics/         the structural engine
 lib/plan/            design schema, cut list, shopping list, booklet builder
@@ -113,7 +127,7 @@ npm run lint
 npm run build
 ```
 
-The tests cover the engine, the booklet builder and the whole generation job (rounds, refunds, retries, leases) with a stand-in for the model. The call to the live model is not exercised by the tests.
+The tests cover the engine, the booklet builder and the whole generation job (photo, words and change runs; rounds, refunds, retries, leases) with a stand-in for the model. The call to the live model is not exercised by the tests.
 
 ```bash
 npx tsx scripts/check.ts [slug]   # print the full engineering report for a library plan

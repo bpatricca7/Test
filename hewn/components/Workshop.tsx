@@ -12,6 +12,7 @@ import { Alert, ArrowRight, Check, Coin, Copy } from "./icons";
 const REASONS: Record<string, string> = {
   welcome: "Starter credits",
   plan: "Plan started",
+  change: "Plan changed",
   refund: "Returned: plan did not finish",
   purchase: "Credit pack",
   demo: "Demo credits",
@@ -224,7 +225,7 @@ export function Workshop() {
               {ledger.map((e, i) => (
                 <li key={i} className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
                   <span className="min-w-0">
-                    {e.planId && e.reason === "plan" ? (
+                    {e.planId && (e.reason === "plan" || e.reason === "change") ? (
                       <Link href={`/plan/${e.planId}`} className="link">
                         {REASONS[e.reason]}
                       </Link>

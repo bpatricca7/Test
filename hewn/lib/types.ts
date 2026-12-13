@@ -1,7 +1,11 @@
 import type { TierId } from "./config";
 import type { Plan } from "./plan/build";
+import type { PlanFacts } from "./plan/facts";
 
 /** Shapes shared by the API routes and the browser. No server-only imports here. */
+
+/** How a plan was started: from a photo, from a description, or as a change to an earlier plan. */
+export type PlanSource = "photo" | "words" | "change";
 
 export type Stage = "queued" | "reading" | "designing" | "testing" | "revising" | "polishing" | "done" | "failed";
 
@@ -27,12 +31,15 @@ export interface ProgressView {
   subject: string | null;
   log: LogLine[];
   reports: RoundReport[];
+  /** For a change: the plan it started from, in numbers. Owner only. */
+  before?: PlanFacts | null;
 }
 
 export interface PlanView {
   id: string;
   status: "running" | "done" | "failed";
   tier: TierId;
+  source: PlanSource;
   title: string | null;
   category: string | null;
   progress: ProgressView;
@@ -45,10 +52,15 @@ export interface PlanView {
   mine: boolean;
   demo: boolean;
   hasImage: boolean;
+  /** The description a words plan was made from. Owner only. */
+  brief: string;
+  /** The change that was asked for, and the plan it was asked of. Owner only. */
+  change: string;
+  parentId: string | null;
   createdAt: string;
 }
 
-export type PlanCard = Omit<PlanView, "plan" | "hasImage" | "mine">;
+export type PlanCard = Omit<PlanView, "plan" | "hasImage" | "mine" | "brief" | "change" | "parentId">;
 
 export interface LedgerEntry {
   delta: number;

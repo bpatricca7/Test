@@ -3,21 +3,28 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { EFFORT_LABEL, TIERS } from "@/lib/config";
-import type { PlanView, RoundReport, Stage } from "@/lib/types";
+import type { Plan } from "@/lib/plan/build";
+import { compareFacts, factsOf, type PlanFacts } from "@/lib/plan/facts";
+import type { PlanSource, PlanView, RoundReport, Stage } from "@/lib/types";
 import { Booklet } from "./Booklet";
+import { ChangeBox } from "./ChangeBox";
 import { useMe } from "./MeProvider";
 import { PrintButton, ShareToggle, StartOwnButton } from "./PlanActions";
-import { Alert, ArrowRight, Check, Cross, Info } from "./icons";
+import { Alert, ArrowRight, Check, Cross, Info, Sliders } from "./icons";
 
 /**
- * One plan, from "reading your photo" to the finished booklet.
+ * One plan, from "reading your photo" (or your words, or your change) to the finished booklet.
  * While a plan is running this page polls it, and each poll by the owner also
  * nudges the job forward on the server.
  */
 
 const POLL_MS = 2000;
 
-const RAIL = ["Read the photo", "Draft the design", "Load-test it", "Write the booklet"];
+const RAIL: Record<PlanSource, string[]> = {
+  photo: ["Read the photo", "Draft the design", "Load-test it", "Write the booklet"],
+  words: ["Read the brief", "Draft the design", "Load-test it", "Write the booklet"],
+  change: ["Read the change", "Rework the design", "Load-test it", "Write the booklet"],
+};
 
 function railIndex(stage: Stage): number {
   if (stage === "queued" || stage === "reading") return 0;
@@ -26,14 +33,15 @@ function railIndex(stage: Stage): number {
   return 1;
 }
 
-function headline(stage: Stage, round: number): string {
+function headline(stage: Stage, round: number, source: PlanSource): string {
   switch (stage) {
     case "queued":
       return "Setting up the drafting table";
     case "reading":
-      return "Reading your photo";
+      return source === "words" ? "Reading your description" : "Reading your photo";
     case "designing":
-      return round > 1 ? `Redesigning, round ${round}` : "Drafting every board and joint";
+      if (round > 1) return `Redesigning, round ${round}`;
+      return source === "change" ? "Working your change into the design" : "Drafting every board and joint";
     case "testing":
       return "Load-testing the design";
     case "revising":
@@ -44,6 +52,9 @@ function headline(stage: Stage, round: number): string {
       return "Finishing up";
   }
 }
+
+/** Where a plan that was changed from another one points back to. */
+const parentHref = (parentId: string) => (parentId.startsWith("lib:") ? `/plans/${parentId.slice(4)}` : `/plan/${parentId}`);
 
 const clock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -97,6 +108,8 @@ function Running({ view }: { view: PlanView }) {
   const at = railIndex(p.stage);
   const reports = [...p.reports].sort((a, b) => a.round - b.round);
   const log = p.log.slice(-7);
+  // What the owner typed: the change for a change, the description for a plan from words.
+  const said = view.source === "change" ? view.change : view.source === "words" ? view.brief : "";
 
   return (
     <section className="on-night min-h-[calc(100dvh-4rem)] bg-night text-paper">
@@ -108,6 +121,11 @@ function Running({ view }: { view: PlanView }) {
                 // The owner's upload, served by our own API.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`/api/plans/${view.id}/image`} alt="Your photo" className="max-h-[34rem] min-h-48 w-full object-contain opacity-90" />
+              ) : said ? (
+                <blockquote className="flex min-h-64 flex-col justify-center px-7 py-12 sm:px-9">
+                  <p className="note text-sand/70">{view.source === "change" ? "Your change" : "Your description"}</p>
+                  <p className="display-sm mt-4 line-clamp-[10] text-2xl leading-snug">&ldquo;{said}&rdquo;</p>
+                </blockquote>
               ) : (
                 <div className="aspect-[4/5] w-full" />
               )}
@@ -117,8 +135,16 @@ function Running({ view }: { view: PlanView }) {
               {/* A measuring line sweeps the photo while the plan is being worked on. */}
               <span aria-hidden="true" className="scan pointer-events-none absolute inset-x-0 top-0 h-16" />
             </div>
+            {view.hasImage && view.source === "change" && said ? (
+              <p className="mt-4 border-l-2 border-blaze pl-4 leading-relaxed">
+                <span className="note block text-sand/70">Your change</span>
+                <span className="mt-1 block">&ldquo;{said}&rdquo;</span>
+              </p>
+            ) : null}
             <p className="note mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sand/80">
-              <span>{tier.name} plan</span>
+              <span>
+                {tier.name} {view.source === "change" ? "change" : "plan"}
+              </span>
               <span>{EFFORT_LABEL[tier.effort]} reasoning</span>
               <span>{view.credits} credits</span>
             </p>
@@ -134,11 +160,15 @@ function Running({ view }: { view: PlanView }) {
               Working · {clock(now - new Date(view.createdAt).getTime())}
               {p.round > 0 ? ` · round ${p.round} of ${p.rounds}` : ""}
             </p>
-            <h1 className="display mt-5 text-[clamp(2.25rem,5vw,3.75rem)]">{headline(p.stage, p.round)}</h1>
-            {p.subject ? <p className="mt-4 max-w-xl text-lg leading-relaxed text-sand">It sees {p.subject}.</p> : null}
+            <h1 className="display mt-5 text-[clamp(2.25rem,5vw,3.75rem)]">{headline(p.stage, p.round, view.source)}</h1>
+            {p.subject ? (
+              <p className="mt-4 max-w-xl text-lg leading-relaxed text-sand">
+                {view.source === "words" ? "It reads this as" : "It sees"} {p.subject}.
+              </p>
+            ) : null}
 
             <ol className="mt-9 grid gap-2 sm:grid-cols-4">
-              {RAIL.map((label, i) => {
+              {RAIL[view.source].map((label, i) => {
                 const done = i < at;
                 const on = i === at;
                 return (
@@ -181,12 +211,15 @@ function Running({ view }: { view: PlanView }) {
 
 function Failed({ view }: { view: PlanView }) {
   const reports = [...view.progress.reports].sort((a, b) => a.round - b.round);
+  const change = view.source === "change";
+  const back = change && view.parentId ? parentHref(view.parentId) : null;
   return (
     <section className="wrap max-w-3xl py-16 md:py-24">
       <span className="grid h-14 w-14 place-items-center rounded-full bg-fail-soft text-fail">
         <Alert className="h-7 w-7" />
       </span>
-      <h1 className="display mt-6 text-[clamp(2.25rem,5vw,3.5rem)]">This one did not make it.</h1>
+      <h1 className="display mt-6 text-[clamp(2.25rem,5vw,3.5rem)]">{change ? "That change did not make it." : "This one did not make it."}</h1>
+      {change && view.change ? <p className="mt-5 border-l-2 border-line-2 pl-4 text-ink-2">&ldquo;{view.change}&rdquo;</p> : null}
       <p className="mt-5 text-lg leading-relaxed text-ink-2">{view.error ?? "The run ended without a plan."}</p>
       {view.refunded ? (
         <p className="mt-5 inline-flex items-center gap-2.5 rounded-lg border border-pass/30 bg-pass-soft/60 px-4 py-3 text-sm font-medium">
@@ -194,12 +227,25 @@ function Failed({ view }: { view: PlanView }) {
         </p>
       ) : null}
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/studio" className="btn btn-primary">
-          Try another photo <ArrowRight className="h-4 w-4" />
-        </Link>
-        <Link href="/plans" className="btn btn-ghost">
-          Browse free plans
-        </Link>
+        {back ? (
+          <>
+            <Link href={`${back}#change`} className="btn btn-primary">
+              Try a different change <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href={back} className="btn btn-ghost">
+              Back to the plan
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link href={view.source === "words" ? "/studio?from=words" : "/studio"} className="btn btn-primary">
+              {view.source === "words" ? "Describe it again" : change ? "Start a new plan" : "Try another photo"} <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/plans" className="btn btn-ghost">
+              Browse free plans
+            </Link>
+          </>
+        )}
       </div>
       {view.mine && reports.length ? (
         <div className="mt-12">
@@ -212,9 +258,120 @@ function Failed({ view }: { view: PlanView }) {
         </div>
       ) : null}
       <p className="mt-10 text-sm leading-relaxed text-mute">
-        A clearer photo often helps: the whole piece in frame, from an angle, in decent light. Notes such as the size you want also give the designer more to
-        work with.
+        {change
+          ? "The plan you started from is untouched. A smaller or more exact change often works: give a measurement, or name the part you mean."
+          : view.source === "words"
+            ? "More detail often helps: what the piece is, roughly how big, and the look you want. A photo of something similar works too."
+            : "A clearer photo often helps: the whole piece in frame, from an angle, in decent light. Notes such as the size you want also give the designer more to work with."}
       </p>
+    </section>
+  );
+}
+
+/** One value in the before/after summary; a colour is shown as a swatch beside its code. */
+function Fact({ text, color }: { text: string; color?: boolean }) {
+  if (!color) return <>{text}</>;
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-full border border-line-2" style={{ background: text }} />
+      <span className="num text-[0.8125rem]">{text}</span>
+    </span>
+  );
+}
+
+/** What a change did to the plan it was asked of, line by line. */
+function BeforeAfter({ before, plan, change, parentId, demo }: { before: PlanFacts; plan: Plan; change: string; parentId: string | null; demo: boolean }) {
+  const rows = compareFacts(before, factsOf(plan));
+  const moved = rows.filter((r) => r.changed);
+  return (
+    <section className="no-print wrap mt-10" aria-label="What the change did">
+      <div className="rounded-lg border border-line-2 bg-card">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-line p-5 sm:p-6">
+          <div className="min-w-0">
+            <p className="note text-blaze-deep">Before and after</p>
+            <p className="display-sm mt-2 text-2xl leading-snug">&ldquo;{change}&rdquo;</p>
+          </div>
+          <p className="flex shrink-0 flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
+            <a href="#change" className="link">
+              Change it again
+            </a>
+            {parentId ? (
+              <Link href={parentHref(parentId)} className="link">
+                See the plan it came from
+              </Link>
+            ) : null}
+          </p>
+        </div>
+        {moved.length ? (
+          <>
+            {/* Wide screens: a table. */}
+            <table className="hidden w-full text-left text-sm sm:table">
+              <thead>
+                <tr className="note border-b border-line bg-paper-2/50 text-mute">
+                  <th className="px-6 py-3 font-medium">&nbsp;</th>
+                  <th className="px-4 py-3 font-medium">Before</th>
+                  <th className="px-6 py-3 font-medium">After</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {rows.map((r) => (
+                  <tr key={r.label} className={r.changed ? "" : "text-mute"}>
+                    <th scope="row" className="whitespace-nowrap px-6 py-3 font-medium">
+                      {r.label}
+                    </th>
+                    <td className="px-4 py-3">
+                      <Fact text={r.before} color={r.color} />
+                    </td>
+                    <td className="px-6 py-3">
+                      {r.changed ? (
+                        <span className="inline-flex items-center gap-2 font-semibold text-ink">
+                          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-blaze" />
+                          <Fact text={r.after} color={r.color} />
+                        </span>
+                      ) : (
+                        "Same"
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {/* Phones: only what moved, one under the other, so the "after" is never off screen. */}
+            <ul className="divide-y divide-line sm:hidden">
+              {moved.map((r) => (
+                <li key={r.label} className="px-5 py-3.5 text-sm">
+                  <p className="note text-mute">{r.label}</p>
+                  <p className="mt-1.5 text-mute">
+                    <span className="sr-only">Before: </span>
+                    <Fact text={r.before} color={r.color} />
+                  </p>
+                  <p className="mt-1 flex items-center gap-2 font-semibold">
+                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-blaze" />
+                    <span className="sr-only">After: </span>
+                    <Fact text={r.after} color={r.color} />
+                  </p>
+                </li>
+              ))}
+              {moved.length < rows.length ? (
+                <li className="px-5 py-3.5 text-sm text-mute">
+                  Same as before:{" "}
+                  {rows
+                    .filter((r) => !r.changed)
+                    .map((r) => r.label.toLowerCase())
+                    .join(", ")}
+                  .
+                </li>
+              ) : null}
+            </ul>
+          </>
+        ) : (
+          <p className="p-5 text-sm leading-relaxed text-ink-2 sm:p-6">
+            {demo
+              ? "Nothing changed: this site is in demo mode, which replays the same plan instead of applying a change."
+              : "The size, wood, finish colour, part count and cost are the same as before. The change is in the details: see the cut list and build steps."}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
@@ -301,30 +458,74 @@ export function PlanRunner({ id }: { id: string }) {
 
   const reports = [...view.progress.reports].sort((a, b) => a.round - b.round);
   const caught = reports.filter((r) => !r.accepted).length;
+  const changed = view.source === "change";
   return (
     <>
       <Booklet
         plan={view.plan}
         photoUrl={view.hasImage ? `/api/plans/${view.id}/image` : null}
         banner={
-          view.demo ? (
-            <p className="mb-5 flex max-w-xl gap-2.5 rounded-lg border border-info/25 bg-info-soft/70 p-3 text-sm leading-relaxed text-ink-2">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-info" />
-              <span>
-                <span className="font-semibold">Demo run.</span> No model key is set on this site, so this is a library plan, not a design made from your photo.
-              </span>
-            </p>
+          <>
+            {view.demo ? (
+              <p className="mb-5 flex max-w-xl gap-2.5 rounded-lg border border-info/25 bg-info-soft/70 p-3 text-sm leading-relaxed text-ink-2">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-info" />
+                <span>
+                  <span className="font-semibold">Demo run.</span>{" "}
+                  {changed
+                    ? "No model key is set on this site, so the change was not applied: this is the same plan again."
+                    : `No model key is set on this site, so this is a library plan, not a design made from your ${view.source === "words" ? "description" : "photo"}.`}
+                </span>
+              </p>
+            ) : null}
+            {changed && view.change ? (
+              <p className="mb-5 max-w-xl border-l-2 border-blaze pl-4 text-sm leading-relaxed text-ink-2">
+                <span className="note block text-mute">
+                  {view.parentId ? (
+                    <>
+                      Changed from{" "}
+                      <Link href={parentHref(view.parentId)} className="link">
+                        {view.parentId.startsWith("lib:") ? "a library plan" : "an earlier plan"}
+                      </Link>
+                    </>
+                  ) : (
+                    "Changed"
+                  )}
+                </span>
+                <span className="mt-1 block">&ldquo;{view.change}&rdquo;</span>
+              </p>
+            ) : null}
+            {view.source === "words" && view.brief ? (
+              <p className="mb-5 max-w-xl border-l-2 border-blaze pl-4 text-sm leading-relaxed text-ink-2">
+                <span className="note block text-mute">From your words</span>
+                <span className="mt-1 line-clamp-3 block">&ldquo;{view.brief}&rdquo;</span>
+              </p>
+            ) : null}
+          </>
+        }
+        lead={
+          changed && view.mine && view.change && view.progress.before ? (
+            <BeforeAfter before={view.progress.before} plan={view.plan} change={view.change} parentId={view.parentId} demo={view.demo} />
           ) : null
         }
         actions={
           <>
             <PrintButton />
+            {view.mine ? (
+              <a href="#change" className="btn btn-ghost">
+                <Sliders className="h-4 w-4" /> Change this plan
+              </a>
+            ) : null}
             {view.mine ? <ShareToggle id={view.id} shared={view.isPublic} onChange={(isPublic) => setView((v) => (v ? { ...v, isPublic } : v))} /> : <StartOwnButton />}
           </>
         }
       />
+      {view.mine ? (
+        <div className="-mt-8">
+          <ChangeBox target={{ kind: "plan", id: view.id }} tier={view.tier} />
+        </div>
+      ) : null}
       {view.mine && reports.length ? (
-        <section className="no-print wrap -mt-8 pb-24">
+        <section className="no-print wrap pb-24 pt-12">
           <details className="group rounded-lg border border-line-2 bg-card">
             <summary className="flex list-none items-center justify-between gap-4 p-5 [&::-webkit-details-marker]:hidden">
               <span>

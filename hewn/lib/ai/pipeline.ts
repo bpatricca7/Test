@@ -6,12 +6,25 @@ import { DesignSchema, type Design } from "../plan/schema";
 import { grant, publicId } from "../server/accounts";
 import { claimPlan, planImage, runningIds, savePlan, type JobState, type PlanRow, type Progress, type RoundReport, type Usage } from "../server/plans";
 import { aiClient, outputText, type AiClient, type AiResponse } from "./client";
-import { DESIGN_TOOL_NAME, SYSTEM_PROMPT, TRIAGE_PROMPT, TRIAGE_SCHEMA, designTool, finalRoundNote, polishNote, requestText } from "./prompt";
+import {
+  DESIGN_TOOL_NAME,
+  SYSTEM_PROMPT,
+  TRIAGE_PROMPT,
+  TRIAGE_SCHEMA,
+  TRIAGE_WORDS_PROMPT,
+  changeText,
+  designTool,
+  finalRoundNote,
+  polishNote,
+  requestText,
+  wordsText,
+} from "./prompt";
 
 /**
  * The generation job.
  *
- *   photo → screen it → model designs → engine tests → model revises → … → booklet
+ *   photo or words → screen it → model designs → engine tests → model revises → … → booklet
+ *   change to a plan →             model reworks the accepted design → engine tests → …
  *
  * The model runs in the background on the provider's side and can take many
  * minutes at the higher reasoning settings, so nothing here waits on it. The
@@ -27,14 +40,17 @@ const POLL_MS = 2500;
 const MAX_WAIT_MS = 75 * 60 * 1000;
 const MAX_ERRORS = 2;
 
-type Ctx = { row: PlanRow; tier: Tier; ai: AiClient; state: JobState; progress: Progress; usage: Usage };
+type Ctx = { row: PlanRow; tier: Tier; rounds: number; ai: AiClient; state: JobState; progress: Progress; usage: Usage };
 
 export async function tick(planId: string): Promise<void> {
   const row = await claimPlan(planId);
   if (!row) return;
+  const tier = TIERS[row.tier] ?? TIERS.standard;
   const ctx: Ctx = {
     row,
-    tier: TIERS[row.tier] ?? TIERS.standard,
+    tier,
+    // Attempts allowed were fixed when the plan was created (a change gets its own allowance).
+    rounds: row.progress.rounds || tier.rounds,
     ai: aiClient(),
     state: structuredClone(row.state),
     progress: structuredClone(row.progress),
@@ -62,14 +78,15 @@ async function advance(ctx: Ctx): Promise<void> {
   const { row, state, progress, usage, ai } = ctx;
 
   if (state.phase === "triage") {
-    const image = await imageUrl(row.id);
-    if (!image) return fail(ctx, "The photo could not be read. Please upload it again.");
+    const words = row.source === "words";
+    const image = words ? null : await imageUrl(row.id);
+    if (!words && !image) return fail(ctx, "The photo could not be read. Please upload it again.");
     progress.stage = "reading";
     const res = await ai.create({
       model: AI_MODEL,
-      instructions: TRIAGE_PROMPT,
+      instructions: words ? TRIAGE_WORDS_PROMPT : TRIAGE_PROMPT,
       reasoning: { effort: "low" },
-      input: [{ role: "user", content: [{ type: "input_image", image_url: image, detail: "low" }] }],
+      input: [{ role: "user", content: [words ? { type: "input_text", text: row.brief } : { type: "input_image", image_url: image, detail: "low" }] }],
       text: { format: { type: "json_schema", name: "photo_screen", schema: TRIAGE_SCHEMA, strict: true } },
       max_output_tokens: 4000,
       store: false,
@@ -83,12 +100,13 @@ async function advance(ctx: Ctx): Promise<void> {
       // A hiccup in the screening call should not block the design run; the designer can still decline.
     }
     if (!verdict.buildable) {
-      return fail(ctx, verdict.reason || "This photo doesn't look like furniture we can turn into a woodworking plan.");
+      return fail(ctx, verdict.reason || (words ? "That doesn't read as furniture we can turn into a woodworking plan." : "This photo doesn't look like furniture we can turn into a woodworking plan."));
     }
     progress.subject = ai.demo ? null : verdict.subject || null;
-    log(progress, "good", progress.subject ? `Photo read: ${progress.subject}` : "Photo read");
+    const read = words ? "Description read" : "Photo read";
+    log(progress, "good", progress.subject ? `${read}: ${progress.subject}` : read);
     state.phase = "design";
-    await startRound(ctx, 1, [firstMessage(image, row.notes)], null);
+    await startRound(ctx, 1, await firstInput(ctx), null);
     return save(ctx);
   }
 
@@ -130,8 +148,12 @@ async function advance(ctx: Ctx): Promise<void> {
   if ("problem" in parsed) return verdict(ctx, res.id, call.call_id ?? "", call.arguments ?? "", null, parsed.problem);
 
   const design = parsed.design;
+  // A "change" that hands the same build back has not done what was paid for. (The demo designer cannot edit, so it is let through.)
+  if (row.source === "change" && design.feasible && !ai.demo && state.base && sameBuild(design, state.base)) {
+    return verdict(ctx, res.id, call.call_id ?? "", call.arguments ?? "", null, null, true);
+  }
   if (!design.feasible) {
-    return fail(ctx, design.infeasibleReason || "This piece can't be rebuilt from store-bought lumber.");
+    return fail(ctx, design.infeasibleReason || (row.source === "change" ? "That change can't be built into this piece." : "This piece can't be rebuilt from store-bought lumber."));
   }
   const built = buildPlan(design);
   return verdict(ctx, res.id, call.call_id ?? "", call.arguments ?? "", built, null);
@@ -145,8 +167,9 @@ async function verdict(
   rawDesign: string,
   built: Plan | { rejected: Analysis } | null,
   schemaProblem: string | null,
+  unchanged = false,
 ): Promise<void> {
-  const { state, progress, tier } = ctx;
+  const { row, state, progress, tier, rounds } = ctx;
   const round = state.round;
 
   if (built && isPlan(built)) {
@@ -158,7 +181,8 @@ async function verdict(
       return finish(ctx, better ? built : rebuild(state.best!.design, built));
     }
     log(progress, "good", `Passed every structural check on attempt ${round} (score ${a.score}/100)`);
-    const polish = tier.id !== "standard" && a.counts.warn > 0 && round < tier.rounds;
+    // A change keeps the notes the original design was delivered with; only a fresh design gets a refining pass.
+    const polish = row.source !== "change" && tier.id !== "standard" && a.counts.warn > 0 && round < rounds;
     if (!polish) return finish(ctx, built);
     state.best = { design: built.design, score: a.score };
     state.polishing = true;
@@ -176,6 +200,15 @@ async function verdict(
     feedback = feedbackFor(built.rejected);
     const fails = built.rejected.checks.filter((c) => c.level === "fail");
     log(progress, "bad", `Attempt ${round}: ${fails.length === 1 ? fails[0].title : `${fails.length} problems found, starting with: ${fails[0]?.title ?? "geometry"}`}`);
+  } else if (unchanged) {
+    feedback =
+      "REJECTED: this is the accepted design again, with the same parts, joints and finish, so the change I asked for has not been made. Apply the change and resubmit the complete design. If the change cannot be built, set feasible to false and say why in infeasibleReason.";
+    progress.reports = [
+      ...progress.reports.filter((x) => x.round !== round),
+      { round, accepted: false, score: 0, fails: [{ title: "The design came back unchanged", detail: "The change that was asked for had not been made, so it was sent back to the designer." }], warns: [], passes: 0 },
+    ];
+    progress.stage = "testing";
+    log(progress, "bad", `Attempt ${round}: the design came back unchanged`);
   } else {
     feedback = `REJECTED: the design could not be read. ${schemaProblem} Resubmit the complete corrected design.`;
     log(progress, "bad", `Attempt ${round}: the design was incomplete`);
@@ -185,10 +218,17 @@ async function verdict(
     log(progress, "info", "Keeping the accepted design");
     return finish(ctx, rebuild(state.best.design, null));
   }
-  if (round >= tier.rounds) {
-    return fail(ctx, `We couldn't get a design for this piece through the structural checks in ${tier.rounds} attempts.`);
+  if (round >= rounds) {
+    return fail(
+      ctx,
+      unchanged
+        ? "The designer could not work that change into the design. The plan you started from is untouched."
+        : row.source === "change"
+          ? `We couldn't get the changed design through the structural checks in ${rounds} attempts. The plan you started from is untouched.`
+        : `We couldn't get a design for this piece through the structural checks in ${rounds} attempts.`,
+    );
   }
-  if (round + 1 === tier.rounds) feedback += `\n\n${finalRoundNote()}`;
+  if (round + 1 === rounds) feedback += `\n\n${finalRoundNote()}`;
   state.last = { design: rawDesign, feedback };
   log(progress, "info", "Sending the engineer's report back to the designer");
   await nextRound(ctx, round + 1, callId, feedback, responseId, "revising");
@@ -196,6 +236,31 @@ async function verdict(
 }
 
 /* ─────────────────────────────── helpers ─────────────────────────────── */
+
+/** JSON with object keys in a fixed order, so two designs can be compared whatever order their fields arrived in. */
+function stable(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stable).join(",")}]`;
+  if (value && typeof value === "object") {
+    const o = value as Record<string, unknown>;
+    return `{${Object.keys(o)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${stable(o[k])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
+/** True when a submitted design is physically the design it was meant to change: same parts, joints, finish and hardware. */
+function sameBuild(design: Design, baseJson: string): boolean {
+  let base: Partial<Design>;
+  try {
+    base = JSON.parse(baseJson) as Partial<Design>;
+  } catch {
+    return false;
+  }
+  const physical = (d: Partial<Design>) => stable([d.parts, d.joints, d.finish, d.extras, d.overall]);
+  return physical(design) === physical(base);
+}
 
 function parseDesign(args: string): { design: Design } | { problem: string } | null {
   let json: unknown;
@@ -210,17 +275,38 @@ function parseDesign(args: string): { design: Design } | { problem: string } | n
   return { problem: issues.join("; ") + "." };
 }
 
-const firstMessage = (image: string, notes: string) => ({
-  role: "user",
-  content: [
-    { type: "input_text", text: requestText(notes) },
-    { type: "input_image", image_url: image, detail: "high" },
-  ],
-});
-
 async function imageUrl(planId: string): Promise<string | null> {
   const img = await planImage(planId);
   return img?.image ? `data:${img.image_mime ?? "image/jpeg"};base64,${img.image}` : null;
+}
+
+/**
+ * The opening message of a design conversation: the photo and notes, the
+ * description, or the accepted design with the change asked of it.
+ */
+async function firstInput(ctx: Ctx): Promise<unknown[]> {
+  const { row, state } = ctx;
+  if (row.source === "words") {
+    return [{ role: "user", content: [{ type: "input_text", text: wordsText(row.brief) }] }];
+  }
+  const image = await imageUrl(row.id);
+  if (row.source === "change") {
+    if (!state.base) throw new Error("change has no design to start from");
+    const text = changeText({ design: state.base, change: row.change, brief: row.brief, notes: row.notes, hasPhoto: !!image });
+    const content: unknown[] = [{ type: "input_text", text }];
+    if (image) content.push({ type: "input_image", image_url: image, detail: "high" });
+    return [{ role: "user", content }];
+  }
+  if (!image) throw new Error("plan image missing");
+  return [
+    {
+      role: "user",
+      content: [
+        { type: "input_text", text: requestText(row.notes) },
+        { type: "input_image", image_url: image, detail: "high" },
+      ],
+    },
+  ];
 }
 
 async function startRound(ctx: Ctx, round: number, input: unknown[], previous: string | null, stage: Progress["stage"] = "designing") {
@@ -246,7 +332,7 @@ async function startRound(ctx: Ctx, round: number, input: unknown[], previous: s
   state.checkedAt = 0;
   progress.round = round;
   progress.stage = stage;
-  if (round === 1) log(progress, "info", `Designing the build (${tier.name}: ${tier.effort} reasoning)`);
+  if (round === 1) log(progress, "info", `${row.source === "change" ? "Reworking the design" : "Designing the build"} (${tier.name}: ${tier.effort} reasoning)`);
 }
 
 /** Continue the conversation with the engine's reply; if the stored conversation is gone, rebuild it. */
@@ -261,22 +347,21 @@ async function nextRound(ctx: Ctx, round: number, callId: string, feedback: stri
 }
 
 /**
- * Start the current round again as a fresh conversation: the photo, plus the
- * last design and the engine's reply to it if there was one. Used when a
- * response fails or the stored conversation is no longer available.
+ * Start the current round as a fresh conversation: the opening request, plus
+ * the last design and the engine's reply to it if there was one. Used for the
+ * first round of a change, and when a response fails or the stored
+ * conversation is no longer available.
  */
 async function restartRound(ctx: Ctx) {
-  const { row, state } = ctx;
-  const image = await imageUrl(row.id);
-  if (!image) throw new Error("plan image missing");
-  const input: unknown[] = [firstMessage(image, row.notes)];
+  const { state } = ctx;
+  const input = await firstInput(ctx);
   if (state.last) {
     input.push({
       role: "user",
       content: [
         {
           type: "input_text",
-          text: `You already submitted this design for the photo:\n\n${state.last.design}\n\nThe engine replied:\n\n${state.last.feedback}\n\nSubmit the complete corrected design.`,
+          text: `You already submitted this design for my request:\n\n${state.last.design}\n\nThe engine replied:\n\n${state.last.feedback}\n\nSubmit the complete corrected design.`,
         },
       ],
     });
@@ -333,6 +418,7 @@ async function finish(ctx: Ctx, plan: Plan) {
   state.responseId = null;
   state.best = null;
   state.last = null;
+  state.base = null;
   console.info(`[hewn] plan ${row.id} done: ${plan.design.title} · ${row.tier} · round ${state.round} · ${usage.calls} calls · $${usage.cost.toFixed(2)}`);
   await savePlan(row.id, { status: "done", title: plan.design.title, category: plan.design.category, plan, state, progress, usage, error: null });
 }
@@ -346,6 +432,7 @@ async function fail(ctx: Ctx, reason: string) {
   state.responseId = null;
   state.best = null;
   state.last = null;
+  state.base = null;
   console.info(`[hewn] plan ${row.id} failed: ${reason} · ${usage.calls} calls · $${usage.cost.toFixed(2)}`);
   await savePlan(row.id, { status: "failed", error: reason, refunded, state, progress, usage });
 }

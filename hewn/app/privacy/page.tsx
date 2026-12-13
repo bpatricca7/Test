@@ -21,7 +21,8 @@ export default function PrivacyPage() {
           <strong>A workshop.</strong> A random identifier, your credit balance and a history of credits added and spent.
         </li>
         <li>
-          <strong>Your plans.</strong> The photo you uploaded, any notes you typed, the plan that was produced and a log of how the run went.
+          <strong>Your plans.</strong> The photo you uploaded or the description you typed, any notes and changes you asked for, the plan that was produced
+          and a log of how the run went.
         </li>
         <li>
           <strong>A one-way fingerprint of your network address.</strong> It is used only to stop free starter credits being claimed over and over. The
@@ -41,7 +42,7 @@ export default function PrivacyPage() {
       <h2>Who else handles your data</h2>
       <ul>
         <li>
-          <strong>OpenAI</strong> processes your photo and notes to design the plan. That data is sent through its API and handled under its API data
+          <strong>OpenAI</strong> processes your photo, description, notes and requested changes to design the plan. That data is sent through its API and handled under its API data
           terms, which include keeping requests for a limited period.
         </li>
         <li>
@@ -56,12 +57,12 @@ export default function PrivacyPage() {
       <h2>Sharing a plan</h2>
       <p>
         Plans are private to your workshop. If you turn on sharing for a plan, anyone with its link can see the plan and the photo it was made from until you
-        turn sharing off.
+        turn sharing off. The description, notes and changes you typed are not shown to them.
       </p>
 
       <h2>Deleting your data</h2>
       <p>
-        Deleting a plan from your workshop removes the plan and its photo from the database. Clearing the cookie closes the workshop in that browser; without
+        Deleting a plan from your workshop removes the plan, its photo and what you typed for it from the database. Clearing the cookie closes the workshop in that browser; without
         the recovery key nobody, including you, can open it again.
       </p>
 

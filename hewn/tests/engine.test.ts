@@ -3,6 +3,7 @@ import { designTool } from "../lib/ai/prompt";
 import { analyze, feedbackFor, type Analysis } from "../lib/physics/analyze";
 import type { CheckGroup } from "../lib/physics/context";
 import { buildPlan, isPlan, type Plan } from "../lib/plan/build";
+import { compareFacts, factsOf } from "../lib/plan/facts";
 import { DesignSchema, type Design } from "../lib/plan/schema";
 import { SAMPLES } from "../lib/samples";
 import { FIRST_DRAFT } from "../lib/samples/drafts";
@@ -184,6 +185,34 @@ describe("the physics moves the right way", () => {
     const stand = analyze(SAMPLES["mid-century-nightstand"]()).metrics.ratedLoad;
     expect(bed).toBeGreaterThan(600);
     expect(bed).toBeGreaterThan(stand * 2);
+  });
+});
+
+describe("before and after a change", () => {
+  const planOf = (d: Design) => {
+    const p = buildPlan(d);
+    if (!isPlan(p)) throw new Error("design should pass");
+    return p;
+  };
+
+  it("reports nothing changed for the same plan", () => {
+    const facts = factsOf(planOf(SAMPLES["farmhouse-entry-bench"]()));
+    expect(compareFacts(facts, facts).filter((r) => r.changed)).toEqual([]);
+  });
+
+  it("picks out exactly what a repaint changed", () => {
+    const base = SAMPLES["farmhouse-entry-bench"]();
+    const navy = { ...base, finish: { ...base.finish, colorHex: "#1f2a44" } };
+    const rows = compareFacts(factsOf(planOf(base)), factsOf(planOf(navy)));
+    expect(rows.filter((r) => r.changed).map((r) => r.label)).toEqual(["Finish colour"]);
+    expect(rows.find((r) => r.label === "Finish colour")!.after).toBe("#1F2A44");
+  });
+
+  it("shows size, parts and cost moving between two different pieces", () => {
+    const rows = compareFacts(factsOf(planOf(SAMPLES["farmhouse-entry-bench"]())), factsOf(planOf(SAMPLES["queen-platform-bed"]())));
+    const changed = rows.filter((r) => r.changed).map((r) => r.label);
+    expect(changed).toEqual(expect.arrayContaining(["Name", "Size (W × D × H)", "Parts", "Materials"]));
+    expect(rows.find((r) => r.label === "Size (W × D × H)")!.before).toMatch(/^48 × 14-1\/2 × 18 in\.$/);
   });
 });
 

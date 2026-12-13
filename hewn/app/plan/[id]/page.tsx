@@ -19,7 +19,7 @@ export default function PlanPage({ params }: PageProps<"/plan/[id]">) {
       }
     >
       {params.then(({ id }) => (
-        <PlanRunner id={id} />
+        <PlanRunner key={id} id={id} />
       ))}
     </Suspense>
   );

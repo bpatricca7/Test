@@ -46,6 +46,7 @@ export const planCard = (row: PlanSummary | PlanRow): PlanCard => ({
   id: row.id,
   status: row.status,
   tier: row.tier,
+  source: row.source ?? "photo",
   title: row.title,
   category: row.category,
   progress: row.progress,
@@ -60,8 +61,12 @@ export const planCard = (row: PlanSummary | PlanRow): PlanCard => ({
 export const planView = (row: PlanRow, mine: boolean): PlanView => ({
   ...planCard(row),
   // Only the owner sees the play-by-play of a run.
-  progress: mine ? row.progress : { ...row.progress, log: [], reports: [] },
+  progress: mine ? row.progress : { ...row.progress, log: [], reports: [], before: null },
   plan: row.status === "done" ? row.plan : null,
   mine,
   hasImage: !!row.image_mime,
+  // What the owner typed stays with the owner, even on a shared plan.
+  brief: mine ? row.brief : "",
+  change: mine ? row.change : "",
+  parentId: mine ? row.parent_id : null,
 });
