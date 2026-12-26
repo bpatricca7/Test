@@ -1,0 +1,5 @@
+Sat Dec 26 19:20:27 UTC 2026
+RULE: one run each, train=search.parquet test=sealed_bats.parquet, predicted sign positive, Holm over m=2, alpha .05. sound_vs_room.py is descriptive only.
+877ea50c1ca5ae5f436f8caaea29d2421989a048f4edbb84765e7f740cacb057  frozen_tests/context_1_v2.py
+cbe48bd89ba6c13959dca4a4166efd0d8cc936716abd259f500f8ae9e0d32040  frozen_tests/outcome_1_v2.py
+ddeeb9190637003fada6b0233f4bfe76d01784dd0ef7dd99fc842d6465f7dfef  sound_vs_room.py
