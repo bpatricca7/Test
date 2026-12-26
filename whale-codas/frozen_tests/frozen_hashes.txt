@@ -8,3 +8,7 @@ timing claims: same rule, m=6 Holm
 f530a4bd84954d314c32df89187ca8951332d172315db5083de89d8e6d865e67  sealed/scored/timing_1.py
 f6608004b9251b377b81a5f3e18b1072b10da0e1cd7da864d546e24c20eeb0d7  sealed/scored/timing_2_v2.py
 2291be3b4895827b8955065f014cb2e3ff4ec5f71cc2e31a0d5d5733eca562a5  sealed/scored/timing_3_v2.py
+
+Sat Dec 26 19:34:46 UTC 2026
+RULE (wild bonobos): one run, three tests (NOW, NEXT, CONFLICT), one-sided, Holm at .05. Per-outcome rows are descriptive. False alarms on 300 fake sets: NOW 19, NEXT 12 (15 expected).
+abe5daec14b0aeb2faf8f8e90cebd57dba92842949d576765b3c8b98b1c85e89  bonobo_wild_test.py

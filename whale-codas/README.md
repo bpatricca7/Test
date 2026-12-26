@@ -44,6 +44,31 @@ at the other: different animals, enclosures and sessions.
 
 This may be a signal of how upset the caller is rather than a "word" for conflict.
 
+## 3. Wild bonobos: does the type of call say what is happening?
+
+735 utterances, 30 callers, 3 wild groups (figshare 26217803; it appears to accompany the 2025 *Science* paper on bonobo compositionality,
+doi 10.1126/science.adv1170). The model learned from two groups and was tested on the third, always comparing a caller with itself.
+Script, outcomes and pass rule were fixed before any call-behaviour link was looked at, then scored once (Holm over three tests).
+
+| Test | Result | p | |
+|---|---|---|---|
+| What is happening **now** (17 outcomes) | mean correlation +0.14, null 0.00 | 0.0005 | **holds** |
+| What happens **next**, beyond the current situation (37 outcomes) | +0.035, null 0.00 | 0.0005 | **holds, but tiny** |
+| **Conflict**: call types that go with conflict in zoos | AUC 0.50 from 36 calls | 0.53 | **no support, weak test** |
+
+False alarms on 300 fake data sets (each caller given another's calls): 19 and 12, where 15 are expected.
+
+- **High-hoots go with loud calls from other bonobos.** 46% of utterances contain one when a loud call was heard, 6% otherwise; the same
+  direction in all 3 groups, and in 16 of 19 callers with enough data (the other 3 were equal).
+- **Grunts, yelps and peeps go with feeding** (57%, 56%, 49% of them, against 36% overall). **Whistles go with moving** (44% against 18%).
+- Checks made afterwards (`bonobo_wild_checks.py`): keeping bonobos that call together in step, p 0.0007 for both; same caller on the
+  same day, now +0.08 (p 0.0007), next +0.03 (p 0.017); without replies to other calls and holding those calls fixed, now +0.08 (p 0.0007).
+- For "next", only one of 37 outcomes stands out alone (the caller stops moving on the ground), so no call can be said to announce something.
+
+**Limits.** These are tendencies, not translations. The same observers probably labelled both the call and the situation. The file has no
+sound measurements, so the zoo conflict result, which rests on pitch, was **not** retested: only call types could be compared, and only
+three match. That call types go with situations is already in the literature; what is added is the test on an unseen group.
+
 ## Reproduce
 
     pip install -r requirements.txt
@@ -52,5 +77,8 @@ This may be a signal of how upset the caller is rather than a "word" for conflic
     mkdir out && python build_dataset.py sw-combinatoriality/data out && python run_frozen_tests.py out
     python bonobo_context_test.py SupplMatBonobos/dataset_raw.txt
     python bonobo_conflict_followup.py SupplMatBonobos/dataset_raw.txt
+    curl -L -o final.xlsx https://ndownloader.figshare.com/files/47522603      # md5 ef6e16496372f78372423fac7078a4c7
+    python bonobo_wild_test.py final.xlsx SupplMatBonobos/dataset_raw.txt       # add a seed number to run the false-alarm check
+    python bonobo_wild_checks.py final.xlsx SupplMatBonobos/dataset_raw.txt a   # then b, c
 
 The source data is not copied here. `frozen_tests/frozen_hashes.txt` records the scripts' hashes and the pass rule, written before scoring.
