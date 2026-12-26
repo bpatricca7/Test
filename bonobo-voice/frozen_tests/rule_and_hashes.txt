@@ -1,0 +1,10 @@
+Sat Dec 26 20:33:37 UTC 2026
+RULE. One run each. Two main tests, Holm at .05: FIGHT (train 10 known bonobos, test 25 sealed bonobos) and SPECIES (train the same 10, test other species).
+FIGHT counts as a voice effect only if (1) main p, (2) pitch-only p and (3) AUC on pairs matched within 3 dB for loudness are all below .05 in the predicted direction. If only (1): recording strength or distance may explain it.
+SPECIES is read by the verdict rule inside the script (general upset needs mean AUC >= .60, p < .05, three quarters of species above .5, and must beat call length alone).
+TANTRUM is secondary, fixed in advance: 'upset, not just fight' needs tantrum above ordinary at p < .05 AND above .5 on loudness-matched pairs. Fight against tantrum is two-sided; a non-significant result is not 'the same'.
+VOID: every clip is digital silence outside the call, so all N_ columns are rounding noise. Any 'background' number from either script is ignored.
+NOT RUN on sealed animals: victim against aggressor, and everyday contexts (nothing beat loudness or recording level in the search animals).
+3f856926e47f2c04e714026b78391ade052fec1cb35ede5138d34591cc34a2c2  extract.py
+6a6f4134f239310ca4fb7edc3232eb49d08db5f0f13620c470b6cdc2f4642ed1  frozen_tests/fight_v2.py
+0e01cc18ab0422ffbeac02b06bce1b435facca4d39102dd5d623c7e93444f8c2  frozen_tests/species_v2.py

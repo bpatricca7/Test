@@ -42,7 +42,8 @@ at the other: different animals, enclosures and sessions.
   bonobos and within every call type. Conflict calls are higher pitched. Focus on conflict was chosen after seeing the first result.
 - Feeding, food delivery, peaceful and external event do **not** transfer (AUC 0.32-0.55, about chance).
 
-This may be a signal of how upset the caller is rather than a "word" for conflict.
+**Update:** a later test on 25 other bonobos (`../bonobo-voice`) shows the signal means "very upset", not "fight": tantrums set it off at least as
+strongly. It also shows that loudness alone does about as well, which was not checked here.
 
 ## 3. Wild bonobos: does the type of call say what is happening?
 
