@@ -1,0 +1,10 @@
+Sat Dec 26 18:02:31 UTC 2026
+RULE: one run each on holdout.csv; predicted sign positive; Holm over m=6 (3 here + up to 3 timing claims), alpha .05 => smallest p must be < .00833
+49627554d6f2e193e21fe4a1baae9f42e1bf2e5a123a3eb26830121037825e1a  sealed/scored/function_1_v2.py
+bae2e09b412e2857b004d97b64443ae6f665081fecf12828cab3ad2b6cfc0204  sealed/scored/function_2_v2.py
+aea2ddc3919a9fc0182265a89cef3cadf19dfdee0e9302829104986343022bf6  sealed/scored/syntax_1.py
+Sat Dec 26 18:19:37 UTC 2026
+timing claims: same rule, m=6 Holm
+f530a4bd84954d314c32df89187ca8951332d172315db5083de89d8e6d865e67  sealed/scored/timing_1.py
+f6608004b9251b377b81a5f3e18b1072b10da0e1cd7da864d546e24c20eeb0d7  sealed/scored/timing_2_v2.py
+2291be3b4895827b8955065f014cb2e3ff4ec5f71cc2e31a0d5d5733eca562a5  sealed/scored/timing_3_v2.py
