@@ -67,9 +67,9 @@ int main(int argc, char** argv) {
     if (o.count("threads")) omp_set_num_threads(std::max(1, int(num("threads", 4))));
     DevelopParams dp;
     dp.exposure = float(num("ev", dp.exposure));
-    dp.denoise = float(num("denoise", 1));
-    dp.contrast = float(num("contrast", 1));
-    dp.saturation = float(num("saturation", 1));
+    dp.denoise = float(num("denoise", dp.denoise));
+    dp.contrast = float(num("contrast", dp.contrast));
+    dp.saturation = float(num("saturation", dp.saturation));
     dp.bloom = float(num("bloom", dp.bloom));
     dp.grain = float(num("grain", dp.grain));
     vec("white", &dp.white.x, 3);

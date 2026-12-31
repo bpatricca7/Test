@@ -24,13 +24,13 @@ struct Film {
     bool load(const std::string& path);
 };
 struct DevelopParams {
-    float exposure = 4.3f;
+    float exposure = 4.5f;
     float denoise = 1.0f;
-    float contrast = 1.0f;
-    float saturation = 1.0f;
+    float contrast = 1.15f;
+    float saturation = 1.04f;
     float bloom = 0.035f;
     float grain = 0.006f;
     float vignette = 0.16f;
-    V3 white{1, 1, 1};
+    V3 white{1.015f, 1, 0.975f};
 };
 bool develop(const Film& f, const DevelopParams& p, const std::string& png);
