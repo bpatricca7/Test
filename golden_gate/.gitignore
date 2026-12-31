@@ -1,0 +1,5 @@
+build/
+golden_gate
+output/*.film
+output/*.tmp
+__pycache__/
