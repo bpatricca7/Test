@@ -15,7 +15,7 @@ Needs `make`, a C11 and a C++20 compiler with OpenMP (GCC 11+ or Clang 14+). Not
 cd golden_gate
 make -j
 ./golden_gate --size 900x600 --spp 32          # quick look, under a minute on 4 cores
-./golden_gate --size 2400x1600 --spp 320       # the image above
+./golden_gate --size 2400x1600 --spp 320       # the image above, about 27 minutes on 4 cores
 ./golden_gate --develop output/golden_gate.film --ev 4.6 --contrast 1.1   # re-grade without re-rendering
 ./golden_gate --help                           # camera, sun, fog, wind, haze, crop, resume ...
 ```
@@ -42,7 +42,7 @@ back to scalar code otherwise (`make ARCH=`).
 | `bridge.cpp` | The bridge as structure, from published dimensions: stepped towers, fluted portal struts, X-bracing, stiffening truss, floor beams, railings, main cables, four-rope suspenders every 15.24 m, piers, pylons, Fort Point arch |
 | `terrain.cpp`, `city.cpp` | Lidar ground and San Francisco extruded from real building footprints |
 | `plants.cpp`, `vehicles.cpp` | Instanced grass and scrub, traffic, sailboats, a container ship |
-| `fog.cpp` | The marine layer: a 40-million-cell density field, delta tracking, baked sun visibility |
+| `fog.cpp` | The marine layer: a 45-million-cell density field, delta tracking, baked sun visibility |
 | `materials.cpp` | Procedural shading: weathered International Orange, chert cliffs, facades, foliage |
 | `bvh.cpp` | 8-wide SIMD BVH with instancing |
 | `renderer.cpp` | Volumetric path tracer: sun and sky light, GGX, water, multiple scattering in fog |
